@@ -73,6 +73,23 @@ export default function EventLandingPage({
           {period && <span style={{ fontSize: 13.5, color: '#B8AFC4' }}>{period}</span>}
         </div>
 
+        <section style={{ marginBottom: 28 }}>
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: '#9675F5', margin: '0 0 8px' }}>{copy.introTitle}</h2>
+          <p style={{ fontSize: 14.5, lineHeight: 1.75, color: '#D8D2E0', margin: 0 }}>{copy.intro(event.name)}</p>
+        </section>
+
+        <section style={{ marginBottom: 32 }}>
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: '#9675F5', margin: '0 0 12px' }}>{copy.howToJoinTitle}</h2>
+          <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {copy.howToJoinSteps.map((step, i) => (
+              <li key={i} style={{ display: 'flex', gap: 10, fontSize: 14, color: '#D8D2E0', lineHeight: 1.6 }}>
+                <span style={{ flex: '0 0 auto', fontWeight: 700, color: '#FF7DDD' }}>{i + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 16, padding: 20, marginBottom: 32 }}>
           <div style={{ fontSize: 12.5, color: '#9675F5', fontWeight: 700, marginBottom: 12 }}>{rs.rewardLegendLabel}</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
