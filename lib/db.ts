@@ -178,6 +178,27 @@ const SCHEMA_SQL = `
     ('rescene', 'RESCENE', NULL, NULL)
   ON CONFLICT (slug) DO NOTHING;
 
+  -- Whether this registry row should appear in the public ArtistSelect
+  -- picker (see app/api/artists/list and createArtistFromCustomName in
+  -- lib/artist-registry.ts), separate from POPULAR_ARTISTS and separate
+  -- from merely *existing* in the registry. Needed because the seed rows
+  -- above are NOT the same set as "safe to show": NCT and TWICE still have
+  -- rows (kept so old pre-registrations keep their artist_id) even though
+  -- they were deliberately dropped from POPULAR_ARTISTS — without this
+  -- flag, the public picker resurfaced them as if an admin had just
+  -- promoted them, which nobody did.
+  ALTER TABLE artists ADD COLUMN IF NOT EXISTS publicly_listed BOOLEAN NOT NULL DEFAULT false;
+
+  -- One-time (but harmless to re-run) backfill: every row outside this
+  -- fixed legacy slug set got there through createArtistFromCustomName,
+  -- i.e. an admin's actual "등록하기" click — the only rows this flag
+  -- should resurrect.
+  UPDATE artists SET publicly_listed = true
+  WHERE slug NOT IN (
+    'bts', 'blackpink', 'seventeen', 'stray kids', 'aespa', 'ive', 'nct', 'enhypen', 'twice', 'babymonster',
+    'ateez', 'le sserafim', 'riize', 'boynextdoor', 'illit', 'tws', 'cortis', 'hearts2hearts', 'a2o lite', 'rescene'
+  );
+
   -- Fandom-level querying (admin CSV export, per-artist breakdown) leans on
   -- this join constantly — preregistrations was only indexed on the raw
   -- normalized name before artist_id existed.

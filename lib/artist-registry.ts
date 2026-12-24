@@ -18,6 +18,10 @@ export interface ArtistRecord {
   imageLicense: boolean;
   heroImageUrl: string | null;
   preregGoal: number | null;
+  // Whether this row shows up in the public ArtistSelect picker (see
+  // app/api/artists/list) — distinct from merely existing in the registry.
+  // See the migration comment in lib/db.ts for why that distinction exists.
+  publiclyListed: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -48,6 +52,7 @@ interface ArtistRow {
   image_license: boolean;
   hero_image_url: string | null;
   prereg_goal: number | null;
+  publicly_listed: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -65,6 +70,7 @@ function mapRow(row: ArtistRow): ArtistRecord {
     imageLicense: row.image_license,
     heroImageUrl: row.hero_image_url,
     preregGoal: row.prereg_goal,
+    publiclyListed: row.publicly_listed,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -201,10 +207,15 @@ export async function createArtistFromCustomName(rawName: string): Promise<Promo
   const name = rawName.trim();
   const slug = normalizeArtistSlug(name);
 
+  // publicly_listed: true both on insert and on an existing-row conflict —
+  // an admin clicking "등록하기" is an explicit decision this name belongs
+  // in the public picker now, even if the slug happened to collide with an
+  // old row that wasn't publicly listed (e.g. a retired POPULAR_ARTISTS
+  // entry — see the lib/db.ts migration comment).
   const { rows } = await pool.query<ArtistRow>(
-    `INSERT INTO artists (slug, artist_name)
-     VALUES ($1, $2)
-     ON CONFLICT (slug) DO UPDATE SET slug = artists.slug
+    `INSERT INTO artists (slug, artist_name, publicly_listed)
+     VALUES ($1, $2, true)
+     ON CONFLICT (slug) DO UPDATE SET publicly_listed = true
      RETURNING *`,
     [slug, name]
   );
@@ -217,6 +228,21 @@ export async function createArtistFromCustomName(rawName: string): Promise<Promo
   );
 
   return { artist, linkedCount: result.rowCount ?? 0 };
+}
+
+// Backs the public GET /api/artists/list that ArtistSelect.tsx fetches to
+// show admin-promoted custom artists alongside POPULAR_ARTISTS. Only rows
+// with publicly_listed = true — NOT every registry row, which would also
+// resurface rows kept around purely for data integrity (old
+// pre-registrations' artist_id) after being deliberately dropped from the
+// picker, like NCT/TWICE. See the lib/db.ts migration comment.
+export async function getPubliclyListedArtistNames(): Promise<string[]> {
+  await ensureSchema();
+  const pool = getPool();
+  const { rows } = await pool.query<{ artist_name: string }>(
+    'SELECT artist_name FROM artists WHERE publicly_listed = true ORDER BY artist_name ASC'
+  );
+  return rows.map((r) => r.artist_name);
 }
 
 export interface ArtistUpdateInput {
