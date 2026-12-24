@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useLang } from '@/components/providers/LangProvider';
 import { usePreregModal } from '@/components/providers/PreregModalProvider';
+import { POPULAR_ARTISTS } from '@/lib/artists';
 
 interface RankingRow {
   artist: string;
@@ -37,15 +38,29 @@ interface RankingApiResponse {
   unlockProgressPct?: number;
 }
 
-// Generic fake rows for the blurred locked-list preview — same row shape
-// as the real list (rank/name-bar/count-bar) so a visitor immediately
-// recognizes "that's a leaderboard" even though nothing real is shown.
-const PLACEHOLDER_ROWS = [0, 1, 2, 3, 4];
+// Real, already-curated artist names for the blurred locked-list preview
+// (same 5, in the same order ArtistSelect's dropdown uses them — never
+// implied to be a ranking, see below) — replaces the old fully-generic
+// bars so the preview shows genuine participating artists instead of
+// nothing. Deliberately NOT paired with a #1/#2/#3 rank marker: we don't
+// have real standings yet (that's what's locked), so numbering these
+// would assert an order that isn't real. A neutral bullet marker keeps
+// the "this will become a leaderboard" shape without that false claim.
+const PREVIEW_ARTISTS = POPULAR_ARTISTS.slice(0, 5);
 
 // Matches the "5-10 minute refresh" cadence from the ranking-event review —
 // frequent enough that the board feels alive, far enough apart that it's
-// not hammering the DB on every visitor's tab.
+// not hammering the DB on every visitor's tab. Only applies once the full
+// ranked list itself is being fetched; see LOCKED_REFRESH_MS below for the
+// lighter pre-reveal query.
 const REFRESH_MS = 5 * 60 * 1000;
+
+// While still locked, the response is just a single percentage — much
+// cheaper than the full list query above — so it can poll noticeably
+// more often without the same DB-load concern, which is what actually
+// makes the progress indicator feel alive as real sign-ups land instead
+// of just sitting still for 5 minutes at a time.
+const LOCKED_REFRESH_MS = 60 * 1000;
 const TOP_SHOWN = 10;
 const RANK_ACCENTS = ['#FFD24A', '#C9D2E0', '#E5995A'];
 
@@ -96,6 +111,30 @@ export default function RankingSection() {
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => Date.now());
 
+  // Smoothly counts up to each new unlockProgressPct instead of jumping
+  // straight to it — the "stock ticker" feel the design asked for, applied
+  // only to real changes in the real server-sent percentage (never a
+  // synthetic/timer-driven increase disconnected from actual sign-ups).
+  const [displayedPct, setDisplayedPct] = useState(0);
+  const prevPctRef = useRef(0);
+  useEffect(() => {
+    const target = data?.unlockProgressPct;
+    if (typeof target !== 'number' || target === prevPctRef.current) return;
+    const start = prevPctRef.current;
+    const startTime = performance.now();
+    const duration = 900;
+    let raf: number;
+    const step = (ts: number) => {
+      const t = Math.min(1, (ts - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayedPct(Math.round(start + (target - start) * eased));
+      if (t < 1) raf = requestAnimationFrame(step);
+      else prevPctRef.current = target;
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [data?.unlockProgressPct]);
+
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -109,12 +148,15 @@ export default function RankingSection() {
       }
     }
     load();
-    const interval = setInterval(load, REFRESH_MS);
+    // Dependency is the boolean, not the whole `data` object, so this only
+    // restarts the interval on a locked→unlocked transition (rare) rather
+    // than on every single poll tick.
+    const interval = setInterval(load, data?.rankingVisible === false ? LOCKED_REFRESH_MS : REFRESH_MS);
     return () => {
       cancelled = true;
       clearInterval(interval);
     };
-  }, []);
+  }, [data?.rankingVisible]);
 
   // A separate, faster tick just for the countdown display — ticking every
   // second (rather than the old 1-minute cadence) is what makes the digital
@@ -436,10 +478,25 @@ export default function RankingSection() {
                 userSelect: 'none',
               }}
             >
-              {PLACEHOLDER_ROWS.map((i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ width: 32, flex: '0 0 auto', fontSize: 14, fontWeight: 800, color: RANK_ACCENTS[i] ?? '#B8AFC4' }}>#{i + 1}</div>
-                  <div style={{ width: 120, flex: '0 0 auto', height: 14, borderRadius: 6, background: 'rgba(255,255,255,.14)' }} />
+              {PREVIEW_ARTISTS.map((artist) => (
+                <div key={artist} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  {/* A neutral dot, not a #1/#2/#3 marker — these are real
+                      participating artists, but their actual order is
+                      exactly what's still locked, so no rank is claimed. */}
+                  <div style={{ width: 32, flex: '0 0 auto', fontSize: 14, color: '#B8AFC4', textAlign: 'center' }}>•</div>
+                  <div
+                    style={{
+                      width: 120,
+                      flex: '0 0 auto',
+                      fontSize: 13.5,
+                      fontWeight: 700,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {artist}
+                  </div>
                   <div style={{ flex: 1, height: 20, borderRadius: 6, background: 'rgba(255,255,255,.08)' }} />
                   <div style={{ width: 56, flex: '0 0 auto', height: 14, borderRadius: 6, background: 'rgba(255,255,255,.14)' }} />
                 </div>
@@ -463,17 +520,30 @@ export default function RankingSection() {
                 {eventState === 'upcoming' ? tr.rankingSection.upcomingNotice : tr.rankingSection.rankingHiddenMessage}
               </p>
               {typeof data.unlockProgressPct === 'number' && (
-                <div style={{ width: '100%', maxWidth: 200, height: 6, borderRadius: 999, background: 'rgba(255,255,255,.12)', overflow: 'hidden' }}>
+                <>
                   <div
+                    className="gradient-text"
                     style={{
-                      height: '100%',
-                      width: `${data.unlockProgressPct}%`,
-                      background: 'linear-gradient(90deg,#FF7DDD,#9675F5)',
-                      borderRadius: 999,
-                      transition: 'width .6s ease',
+                      fontSize: 20,
+                      fontWeight: 800,
+                      fontVariantNumeric: 'tabular-nums',
+                      backgroundImage: 'linear-gradient(90deg,#FF7DDD,#9675F5)',
                     }}
-                  />
-                </div>
+                  >
+                    {displayedPct}%
+                  </div>
+                  <div style={{ width: '100%', maxWidth: 200, height: 6, borderRadius: 999, background: 'rgba(255,255,255,.12)', overflow: 'hidden' }}>
+                    <div
+                      style={{
+                        height: '100%',
+                        width: `${data.unlockProgressPct}%`,
+                        background: 'linear-gradient(90deg,#FF7DDD,#9675F5)',
+                        borderRadius: 999,
+                        transition: 'width .6s ease',
+                      }}
+                    />
+                  </div>
+                </>
               )}
             </div>
           </div>
