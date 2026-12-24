@@ -138,6 +138,13 @@ export function markRegisteredOnThisDevice(): void {
   } catch {}
 }
 
+// Fired right after saveMyReferralCode writes the code, so any surface
+// that read it earlier in the same tab (e.g. RankingSection, mounted
+// above the registration form it's reacting to) can pick it up live
+// instead of only on next page load — a 'storage' event wouldn't fire
+// here since that only reaches *other* tabs, not this one.
+const MY_REFERRAL_CODE_EVENT = 'fanuzu:my-referral-code';
+
 // A fan's own referral code, so any "invite friends" surface elsewhere on
 // the site (not just the one-time post-signup result screen) can build a
 // real, trackable share link for someone who has already registered on
@@ -145,7 +152,15 @@ export function markRegisteredOnThisDevice(): void {
 export function saveMyReferralCode(code: string): void {
   try {
     localStorage.setItem(MY_REFERRAL_CODE_KEY, code);
+    window.dispatchEvent(new CustomEvent(MY_REFERRAL_CODE_EVENT, { detail: code }));
   } catch {}
+}
+
+// Subscribes to that event; returns an unsubscribe function for useEffect cleanup.
+export function onMyReferralCodeSaved(cb: (code: string) => void): () => void {
+  const handler = (e: Event) => cb((e as CustomEvent<string>).detail);
+  window.addEventListener(MY_REFERRAL_CODE_EVENT, handler);
+  return () => window.removeEventListener(MY_REFERRAL_CODE_EVENT, handler);
 }
 
 export function getMyReferralCode(): string | null {

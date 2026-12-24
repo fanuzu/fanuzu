@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useLang } from '@/components/providers/LangProvider';
 import { usePreregModal } from '@/components/providers/PreregModalProvider';
 import ArtistPlanetName from './ArtistPlanetName';
-import { getMyReferralCode, buildReferralShareUrl } from './attribution';
+import { getMyReferralCode, buildReferralShareUrl, onMyReferralCodeSaved } from './attribution';
 
 interface RankingRow {
   artist: string;
@@ -97,6 +97,10 @@ export default function RankingSection() {
   const [inviteCopied, setInviteCopied] = useState(false);
   useEffect(() => {
     setMyReferralCode(getMyReferralCode());
+    // Covers registering later in the same tab, after this section already
+    // mounted with no code (it sits above the registration form/modal on
+    // the page) — without this, the button would only appear on next load.
+    return onMyReferralCodeSaved((code) => setMyReferralCode(code));
   }, []);
 
   function handleInviteShare() {
