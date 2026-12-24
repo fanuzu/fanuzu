@@ -172,6 +172,11 @@ const fieldStyle: React.CSSProperties = {
 };
 
 function ArtistRow({ artist, password, onSaved }: { artist: Artist; password: string; onSaved: (a: Artist) => void }) {
+  // Collapsed by default — with 20+ artists now in the registry (original
+  // 18 plus whatever's been promoted via "등록하기"), every row rendering
+  // its full edit form open at once made this section the bulk of the
+  // page's scroll height for something rarely touched after initial setup.
+  const [expanded, setExpanded] = useState(false);
   const [fandomName, setFandomName] = useState(artist.fandomName ?? '');
   const [agency, setAgency] = useState(artist.agency ?? '');
   const [officialStatus, setOfficialStatus] = useState<OfficialStatus>(artist.officialStatus);
@@ -226,7 +231,10 @@ function ArtistRow({ artist, password, onSaved }: { artist: Artist; password: st
 
   return (
     <div style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 12, padding: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+      <div
+        onClick={() => setExpanded((e) => !e)}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: expanded ? 12 : 0, cursor: 'pointer' }}
+      >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontWeight: 700, fontSize: 14.5 }}>{artist.artistName}</span>
           {artist.officialStatus === 'official' && (
@@ -235,9 +243,14 @@ function ArtistRow({ artist, password, onSaved }: { artist: Artist; password: st
             </span>
           )}
         </div>
-        <span style={{ fontSize: 12, color: '#9089A0' }}>사전등록 {artist.preregCount.toLocaleString()}건</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ fontSize: 12, color: '#9089A0' }}>사전등록 {artist.preregCount.toLocaleString()}건</span>
+          <span style={{ fontSize: 11, color: '#FF7DDD', fontWeight: 600 }}>{expanded ? '접기 ▲' : '수정 ▾'}</span>
+        </div>
       </div>
 
+      {expanded && (
+      <Fragment>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10, marginBottom: 10 }}>
         <label style={{ fontSize: 11, color: '#9089A0' }}>
           팬덤명
@@ -323,6 +336,8 @@ function ArtistRow({ artist, password, onSaved }: { artist: Artist; password: st
         </button>
         {saveError && <span style={{ fontSize: 12, color: '#FF7DDD' }}>{saveError}</span>}
       </div>
+      </Fragment>
+      )}
     </div>
   );
 }
