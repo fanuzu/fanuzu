@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useLang } from '@/components/providers/LangProvider';
 import { usePreregModal } from '@/components/providers/PreregModalProvider';
-import { POPULAR_ARTISTS } from '@/lib/artists';
 
 interface RankingRow {
   artist: string;
@@ -31,35 +30,10 @@ interface RankingApiResponse {
   rankingVisible?: boolean;
   ranking?: RankingRow[];
   finalized?: boolean;
-  // 0-100, sent only while rankingVisible is false. Deliberately not the
-  // raw participant count or the configured threshold — neither is ever
-  // sent to the client — so this can be shown honestly without revealing
-  // how small the real numbers are this early.
-  unlockProgressPct?: number;
 }
 
-// Real, already-curated artist names for the blurred locked-list preview
-// (same 5, in the same order ArtistSelect's dropdown uses them — never
-// implied to be a ranking, see below) — replaces the old fully-generic
-// bars so the preview shows genuine participating artists instead of
-// nothing. Deliberately NOT paired with a #1/#2/#3 rank marker: we don't
-// have real standings yet (that's what's locked), so numbering these
-// would assert an order that isn't real. A neutral bullet marker keeps
-// the "this will become a leaderboard" shape without that false claim.
-const PREVIEW_ARTISTS = POPULAR_ARTISTS.slice(0, 5);
-
-// Matches the "5-10 minute refresh" cadence from the ranking-event review —
-// frequent enough that the board feels alive, far enough apart that it's
-// not hammering the DB on every visitor's tab. Only applies once the full
-// ranked list itself is being fetched; see LOCKED_REFRESH_MS below for the
-// lighter pre-reveal query.
+// Keep the existing live refresh cadence and server-side visibility policy.
 const REFRESH_MS = 5 * 60 * 1000;
-
-// While still locked, the response is just a single percentage — much
-// cheaper than the full list query above — so it can poll noticeably
-// more often without the same DB-load concern, which is what actually
-// makes the progress indicator feel alive as real sign-ups land instead
-// of just sitting still for 5 minutes at a time.
 const LOCKED_REFRESH_MS = 60 * 1000;
 const TOP_SHOWN = 10;
 const RANK_ACCENTS = ['#FFD24A', '#C9D2E0', '#E5995A'];
@@ -111,30 +85,6 @@ export default function RankingSection() {
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => Date.now());
 
-  // Smoothly counts up to each new unlockProgressPct instead of jumping
-  // straight to it — the "stock ticker" feel the design asked for, applied
-  // only to real changes in the real server-sent percentage (never a
-  // synthetic/timer-driven increase disconnected from actual sign-ups).
-  const [displayedPct, setDisplayedPct] = useState(0);
-  const prevPctRef = useRef(0);
-  useEffect(() => {
-    const target = data?.unlockProgressPct;
-    if (typeof target !== 'number' || target === prevPctRef.current) return;
-    const start = prevPctRef.current;
-    const startTime = performance.now();
-    const duration = 900;
-    let raf: number;
-    const step = (ts: number) => {
-      const t = Math.min(1, (ts - startTime) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setDisplayedPct(Math.round(start + (target - start) * eased));
-      if (t < 1) raf = requestAnimationFrame(step);
-      else prevPctRef.current = target;
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [data?.unlockProgressPct]);
-
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -170,6 +120,9 @@ export default function RankingSection() {
   if (!data || !data.enabled) return null;
 
   const { event, eventState, rankingVisible, ranking } = data;
+  const showRanking = !!(rankingVisible && ranking);
+  const eventClosed = eventState === 'ended_pending' || eventState === 'finalized' || !!(event?.endAt && now >= new Date(event.endAt).getTime());
+  const canCompete = eventState === 'active' && !eventClosed;
 
   // Event intro/rewards/period/CTA always render once the event is enabled
   // (ranking-event review item 1) — only the list below is conditional on
@@ -367,24 +320,26 @@ export default function RankingSection() {
           </div>
         )}
 
-        <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <button
-            onClick={openModal}
-            style={{
-              background: 'linear-gradient(135deg,#FF7DDD,#9675F5)',
-              color: '#080914',
-              fontWeight: 700,
-              fontSize: 15,
-              padding: '14px 32px',
-              borderRadius: 999,
-              border: 'none',
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-            }}
-          >
-            {tr.rankingSection.ctaLabel}
-          </button>
-        </div>
+        {showRanking && (
+          <div style={{ textAlign: 'center', marginBottom: 28 }}>
+            <button
+              onClick={openModal}
+              style={{
+                background: 'linear-gradient(135deg,#FF7DDD,#9675F5)',
+                color: '#080914',
+                fontWeight: 700,
+                fontSize: 15,
+                padding: '14px 32px',
+                borderRadius: 999,
+                border: 'none',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              {tr.rankingSection.ctaLabel}
+            </button>
+          </div>
+        )}
 
         {rankingVisible && ranking ? (
           <>
@@ -457,101 +412,57 @@ export default function RankingSection() {
             </div>
           </>
         ) : (
-          // A plain text notice here used to be the entire "locked" state —
-          // a first-time visitor had nothing to look at and no sense of what
-          // a "ranking" even was. This keeps the lock (still good FOMO/hype
-          // value per 2nd-round feedback) but shows a blurred mock-up of the
-          // real list shape underneath it, plus a progress bar — without
-          // ever revealing the real participant count or the threshold
-          // itself (only a derived 0-100 percentage is sent to the client),
-          // so the event doesn't look smaller than intended this early on.
-          <div style={{ position: 'relative', marginBottom: 24 }}>
-            <div
-              aria-hidden
+          // A pre-reveal card, not a simulated leaderboard or participation
+          // percentage. The actual ranking remains controlled by the API.
+          <div
+            style={{
+              textAlign: 'center',
+              background: 'radial-gradient(ellipse at 50% 0%,rgba(150,117,245,.17),transparent 72%),rgba(255,255,255,.025)',
+              border: '1px solid rgba(150,117,245,.28)',
+              borderRadius: 20,
+              padding: '26px 20px 24px',
+              marginBottom: 24,
+            }}
+          >
+            <div aria-hidden="true" style={{ fontSize: 34, lineHeight: 1, marginBottom: 12 }}>
+              {eventClosed ? '🔒' : '🏆'}
+            </div>
+            <div style={{ color: '#D5BCFA', fontSize: 12, fontWeight: 700, marginBottom: 10 }}>
+              {eventClosed ? tr.rankingSection.verifyingLabel : tr.rankingSection.lockedStatus}
+            </div>
+            {!eventClosed && (
+              <>
+                <h3 className="headline-font" style={{ fontSize: 'clamp(21px,4vw,28px)', color: '#F5F3FF', fontWeight: 800, lineHeight: 1.35, margin: '0 0 10px', overflowWrap: 'anywhere' }}>
+                  {tr.rankingSection.lockedTitle}
+                </h3>
+                <p style={{ fontSize: 14, color: '#D0C5E0', lineHeight: 1.65, margin: '0 auto 20px', maxWidth: 420, overflowWrap: 'anywhere' }}>
+                  {eventState === 'upcoming' ? tr.rankingSection.upcomingNotice : tr.rankingSection.rankingHiddenMessage}
+                </p>
+              </>
+            )}
+            <button
+              onClick={openModal}
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-                // 7px/0.55 (the old setting, from when these rows held no
-                // real text) washed short bold names out into flat bars
-                // indistinguishable from plain placeholders — defeating
-                // the point of showing real names at all. Lighter blur +
-                // higher opacity keeps names soft/illegible-at-a-glance
-                // but visibly text-shaped.
-                filter: 'blur(3px)',
-                opacity: 0.8,
-                pointerEvents: 'none',
-                userSelect: 'none',
+                background: 'linear-gradient(135deg,#FF7DDD,#9675F5)',
+                color: '#080914',
+                fontWeight: 800,
+                fontSize: 15,
+                padding: '14px 22px',
+                borderRadius: 999,
+                border: 'none',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                width: '100%',
+                maxWidth: 320,
+                marginTop: eventClosed ? 10 : 0,
+                whiteSpace: 'normal',
               }}
             >
-              {PREVIEW_ARTISTS.map((artist) => (
-                <div key={artist} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  {/* A neutral dot, not a #1/#2/#3 marker — these are real
-                      participating artists, but their actual order is
-                      exactly what's still locked, so no rank is claimed. */}
-                  <div style={{ width: 32, flex: '0 0 auto', fontSize: 14, color: '#B8AFC4', textAlign: 'center' }}>•</div>
-                  <div
-                    style={{
-                      width: 120,
-                      flex: '0 0 auto',
-                      fontSize: 13.5,
-                      fontWeight: 700,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {artist}
-                  </div>
-                  <div style={{ flex: 1, height: 20, borderRadius: 6, background: 'rgba(255,255,255,.08)' }} />
-                  <div style={{ width: 56, flex: '0 0 auto', height: 14, borderRadius: 6, background: 'rgba(255,255,255,.14)' }} />
-                </div>
-              ))}
-            </div>
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-                textAlign: 'center',
-                padding: '0 24px',
-              }}
-            >
-              <div style={{ fontSize: 26 }}>🔒</div>
-              <p style={{ fontSize: 13.5, color: '#F5F3FF', fontWeight: 700, margin: 0, maxWidth: 320, lineHeight: 1.5 }}>
-                {eventState === 'upcoming' ? tr.rankingSection.upcomingNotice : tr.rankingSection.rankingHiddenMessage}
-              </p>
-              {typeof data.unlockProgressPct === 'number' && (
-                <>
-                  <div
-                    className="gradient-text"
-                    style={{
-                      fontSize: 20,
-                      fontWeight: 800,
-                      fontVariantNumeric: 'tabular-nums',
-                      backgroundImage: 'linear-gradient(90deg,#FF7DDD,#9675F5)',
-                    }}
-                  >
-                    {displayedPct}%
-                  </div>
-                  <div style={{ width: '100%', maxWidth: 200, height: 6, borderRadius: 999, background: 'rgba(255,255,255,.12)', overflow: 'hidden' }}>
-                    <div
-                      style={{
-                        height: '100%',
-                        width: `${data.unlockProgressPct}%`,
-                        background: 'linear-gradient(90deg,#FF7DDD,#9675F5)',
-                        borderRadius: 999,
-                        transition: 'width .6s ease',
-                      }}
-                    />
-                  </div>
-                </>
-              )}
-            </div>
+              {canCompete ? tr.rankingSection.lockedCtaLabel : tr.rankingSection.ctaLabel}
+            </button>
+            <p style={{ fontSize: 12, color: '#B8AFC4', lineHeight: 1.5, margin: '12px auto 0', maxWidth: 420, overflowWrap: 'anywhere' }}>
+              {tr.rankingSection.lockedRewardHint}
+            </p>
           </div>
         )}
 
