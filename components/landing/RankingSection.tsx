@@ -121,6 +121,8 @@ export default function RankingSection() {
   if (!data || !data.enabled) return null;
 
   const { event, eventState, rankingVisible, ranking } = data;
+  // Localize this campaign's public name without overriding future custom event titles.
+  const isCitizenCampaign = event?.name === '팬덤 행성 첫 시민 모집' || event?.name === 'FANUZU 사전등록 오픈런';
   const showRanking = !!(rankingVisible && ranking);
   const eventClosed = eventState === 'ended_pending' || eventState === 'finalized' || !!(event?.endAt && now >= new Date(event.endAt).getTime());
   const canCompete = eventState === 'active' && !eventClosed;
@@ -183,9 +185,9 @@ export default function RankingSection() {
             {tr.rankingSection.eyebrow}
           </div>
           {event?.name && (
-            <h2 className="headline-font" style={{ fontSize: 'clamp(26px,4vw,36px)', fontWeight: 800, margin: '0 0 10px', color: '#F5F3FF' }}>{event.name}</h2>
+            <h2 className="headline-font" style={{ fontSize: 'clamp(26px,4vw,36px)', fontWeight: 800, margin: '0 0 10px', color: '#F5F3FF' }}>{isCitizenCampaign ? tr.rankingSection.citizenEventTitle : event.name}</h2>
           )}
-          <p style={{ fontSize: 14.5, color: '#B8AFC4', margin: '0 0 8px' }}>{tr.rankingSection.subtitle}</p>
+          <p style={{ fontSize: 14.5, color: '#B8AFC4', margin: '0 0 8px' }}>{isCitizenCampaign && !eventClosed ? tr.rankingSection.citizenEventSubtitle : tr.rankingSection.subtitle}</p>
           {staticLabel && <div style={{ fontSize: 13, fontWeight: 700, color: '#9089A0' }}>{staticLabel}</div>}
           {APP_LAUNCH_DATE && (
             <div style={{ fontSize: 11.5, color: '#6B6478', marginTop: 6 }}>
@@ -337,7 +339,7 @@ export default function RankingSection() {
                 fontFamily: 'inherit',
               }}
             >
-              {tr.rankingSection.ctaLabel}
+              {isCitizenCampaign && canCompete ? tr.rankingSection.citizenEventCta : tr.rankingSection.ctaLabel}
             </button>
           </div>
         )}
@@ -458,7 +460,7 @@ export default function RankingSection() {
                 whiteSpace: 'normal',
               }}
             >
-              {canCompete ? tr.rankingSection.lockedCtaLabel : tr.rankingSection.ctaLabel}
+              {canCompete ? (isCitizenCampaign ? tr.rankingSection.citizenEventCta : tr.rankingSection.lockedCtaLabel) : tr.rankingSection.ctaLabel}
             </button>
             <p style={{ fontSize: 12, color: '#B8AFC4', lineHeight: 1.5, margin: '12px auto 0', maxWidth: 420, overflowWrap: 'anywhere' }}>
               {tr.rankingSection.lockedRewardHint}
