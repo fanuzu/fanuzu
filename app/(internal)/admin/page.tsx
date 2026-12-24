@@ -1259,7 +1259,15 @@ export default function AdminPage() {
         return;
       }
       const data = await res.json();
-      setArtists((prev) => (prev ? [...prev, data.artist as Artist] : prev));
+      // The promote API returns a bare ArtistRecord (no preregCount — that's
+      // only computed by listArtistsWithCounts' JOIN). ArtistRow reads
+      // artist.preregCount.toLocaleString() unconditionally, so appending
+      // the raw record as-is crashed that render entirely — the button
+      // looked like it did nothing because nothing after it could update.
+      // linkedCount (how many existing preregistrations just got attached)
+      // is the artist's real count at this moment, not 0.
+      const newArtist: Artist = { ...data.artist, preregCount: data.linkedCount ?? 0 };
+      setArtists((prev) => (prev ? [...prev, newArtist] : prev));
     } catch {
       window.alert('네트워크 오류입니다. 다시 시도해주세요.');
     } finally {
