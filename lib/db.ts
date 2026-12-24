@@ -1,4 +1,5 @@
-import { Pool } from 'pg';
+import { createHash } from 'crypto';
+import { Pool, type PoolClient } from 'pg';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -23,6 +24,16 @@ function createPool(): Pool {
   // `ssl` option below the single source of truth.
   const url = new URL(raw);
   url.searchParams.delete('sslmode');
+  // Supabase's shared session pooler (5432) reserves a backend connection
+  // per client, which exhausts its session limit during serverless bursts.
+  // Transaction mode (6543) reuses backend connections between transactions.
+  // Convert only the known managed pooler hostname; leave direct/local/
+  // dedicated and custom Postgres connections untouched. Credentials,
+  // database name and all other connection parameters remain unchanged.
+  if (/(^|\.)pooler\.supabase\.com$/i.test(url.hostname) &&
+      (!url.port || url.port === '5432')) {
+    url.port = '6543';
+  }
   const connectionString = url.toString();
 
   const isLocal = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
@@ -31,7 +42,9 @@ function createPool(): Pool {
   return new Pool({
     connectionString,
     ssl: useSsl ? { rejectUnauthorized: false } : undefined,
-    max: 5,
+    max: 2,
+    idleTimeoutMillis: 5000,
+    connectionTimeoutMillis: 15000,
   });
 }
 
@@ -364,24 +377,47 @@ export function getPool(): Pool {
   return global.__fanuzuPool;
 }
 
+// A process-local promise cannot coordinate cold starts across serverless
+// containers. Persist the exact schema version in the database so readers
+// normally perform only a cheap read, not repeated CREATE/ALTER operations.
+// A changed schema script automatically gets a new version.
+const SCHEMA_VERSION = createHash('sha256').update(SCHEMA_SQL).digest('hex');
+
+async function schemaVersionApplied(db: Pool | PoolClient): Promise<boolean> {
+  const check = await db.query<{ present: boolean }>(
+    "SELECT to_regclass('public.fanuzu_schema_migrations') IS NOT NULL AS present"
+  );
+  if (!check.rows[0]?.present) return false;
+  const result = await db.query(
+    'SELECT 1 FROM public.fanuzu_schema_migrations WHERE version = $1',
+    [SCHEMA_VERSION]
+  );
+  return result.rows.length > 0;
+}
+
 async function runSchemaMigration(): Promise<void> {
   const pool = getPool();
+  if (await schemaVersionApplied(pool)) return;
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    // `global.__fanuzuMigration` only dedupes calls within one warm
-    // container — a burst of cold starts (e.g. the admin panel's 3 parallel
-    // requests to 3 separate route files, each with its own `global`) can
-    // still run this whole multi-statement CREATE/ALTER script from several
-    // connections at once. Concurrent DDL like that is exactly what
-    // produced the "deadlock detected" error seen in production. The
-    // advisory lock here serializes those racing migrations onto one
-    // connection at a time instead of letting Postgres deadlock them;
-    // transaction-scoped (not a plain session lock) so it still works
-    // correctly under Supabase's PgBouncer pooler in transaction mode —
-    // same reasoning as the per-artist lock in lib/prereg.ts.
+    // Serialize migration attempts across containers/prod deployments.
+    // Transaction-scoped advisory locks work through the transaction pooler.
     await client.query("SELECT pg_advisory_xact_lock(hashtext('fanuzu_schema_migration'))");
-    await client.query(SCHEMA_SQL);
+    // A peer may have finished while this transaction waited for the lock.
+    if (!(await schemaVersionApplied(client))) {
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS public.fanuzu_schema_migrations (
+          version TEXT PRIMARY KEY,
+          applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )
+      `);
+      await client.query(SCHEMA_SQL);
+      await client.query(
+        'INSERT INTO public.fanuzu_schema_migrations (version) VALUES ($1) ON CONFLICT DO NOTHING',
+        [SCHEMA_VERSION]
+      );
+    }
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK');
@@ -391,9 +427,25 @@ async function runSchemaMigration(): Promise<void> {
   }
 }
 
+// A previous deployment may still be serving reads when the first migration
+// runs. Retry only explicit PostgreSQL concurrency failures; do not disguise
+// configuration or schema errors as successful initialization.
+async function runSchemaMigrationWithRetry(): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await runSchemaMigration();
+      return;
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (attempt >= 2 || (code !== '40P01' && code !== '40001')) throw err;
+      await new Promise<void>((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    }
+  }
+}
+
 export function ensureSchema(): Promise<void> {
   if (!global.__fanuzuMigration) {
-    global.__fanuzuMigration = runSchemaMigration().catch((err) => {
+    global.__fanuzuMigration = runSchemaMigrationWithRetry().catch((err) => {
       // Don't cache a failed migration forever for this container's
       // lifetime — a transient error (e.g. losing the deadlock race once)
       // should let the next call try again instead of every request
