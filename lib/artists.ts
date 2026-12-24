@@ -9,6 +9,7 @@
 export const POPULAR_ARTISTS: string[] = [
   'BTS',
   'BLACKPINK',
+  'TWICE',
   'Stray Kids',
   'SEVENTEEN',
   'aespa',
