@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLang } from '@/components/providers/LangProvider';
-import { POPULAR_ARTISTS } from '@/lib/artists';
+import { POPULAR_ARTISTS, normalizeArtistSlug } from '@/lib/artists';
 import ArtistRanking from './ArtistRanking';
 import ArtistPlanetName from './ArtistPlanetName';
 
@@ -32,6 +32,26 @@ export default function ArtistSelect({
   const { tr } = useLang();
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customText, setCustomText] = useState('');
+  // POPULAR_ARTISTS renders instantly (no server round trip, no hydration
+  // risk — identical on server and first client render). Anything an
+  // admin has since promoted from a fan's free-typed "custom artist" name
+  // (see lib/artist-registry.ts's createArtistFromCustomName) only lives
+  // in the DB registry, so it's fetched after mount and appended here —
+  // without this, a promoted name stayed invisible to every fan after the
+  // one who originally typed it, only ever reachable again through "다른
+  // 우주에서 오셨나요" custom input.
+  const [extraArtists, setExtraArtists] = useState<string[]>([]);
+  useEffect(() => {
+    fetch('/api/artists/list')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { artists?: string[] } | null) => {
+        if (!data?.artists) return;
+        const known = new Set(POPULAR_ARTISTS.map(normalizeArtistSlug));
+        setExtraArtists(data.artists.filter((name) => !known.has(normalizeArtistSlug(name))));
+      })
+      .catch(() => {});
+  }, []);
+  const displayedArtists = [...POPULAR_ARTISTS, ...extraArtists];
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', textAlign: 'center' }}>
@@ -79,7 +99,7 @@ export default function ArtistSelect({
           textAlign: 'left',
         }}
       >
-        {POPULAR_ARTISTS.map((artist, i) => (
+        {displayedArtists.map((artist, i) => (
           <button
             key={artist}
             onClick={() => onConfirm(artist)}
@@ -96,7 +116,7 @@ export default function ArtistSelect({
             ...pillStyle,
             color: '#B8AFC4',
             border: '1px dashed rgba(255,255,255,.16)',
-            animation: `fadeUp .4s ease-out ${Math.min(POPULAR_ARTISTS.length, 12) * 0.03}s both`,
+            animation: `fadeUp .4s ease-out ${Math.min(displayedArtists.length, 12) * 0.03}s both`,
           }}
         >
           {tr.prereg.selectOther}
