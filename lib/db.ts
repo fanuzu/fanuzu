@@ -310,6 +310,7 @@ const SCHEMA_SQL = `
   -- / getFandomProgress in lib/artist-registry.ts.
   ALTER TABLE preregistrations ADD COLUMN IF NOT EXISTS email_verify_token TEXT;
   ALTER TABLE preregistrations ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+  ALTER TABLE preregistrations ADD COLUMN IF NOT EXISTS email_resend_at TIMESTAMPTZ;
   CREATE UNIQUE INDEX IF NOT EXISTS idx_prereg_verify_token ON preregistrations (email_verify_token) WHERE email_verify_token IS NOT NULL;
   ALTER TABLE preregistrations ADD COLUMN IF NOT EXISTS excluded_from_ranking BOOLEAN NOT NULL DEFAULT false;
 

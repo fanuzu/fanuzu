@@ -25,9 +25,9 @@ interface EmailCopy {
 
 const EMAIL_COPY: Record<Lang, EmailCopy> = {
   ko: {
-    subject: '[FANUZU] 사전등록이 완료되었습니다',
+    subject: '[FANUZU] 사전등록 이메일을 인증해 주세요',
     eyebrow: '나의 최애를 우주에서 가장 빛나게 만드는 FANUZU입니다.',
-    title: '사전등록이 완료되었습니다.',
+    title: '이메일 인증을 완료해 주세요',
     intro: (a) => `${a} 팬덤 행성에 대한 사전등록이 정상적으로 접수되었습니다.`,
     rewardLine: (n) => `예약된 첫 기여: ${n} POP (FANUZU 정식 오픈 가입 프로세스 완료 후 지급됩니다.)`,
     referralLabel: '나의 추천 코드',
@@ -37,9 +37,9 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     verifyNote:'일부 이벤트는 이메일 인증을 완료해야 반영돼요.',
   },
   en: {
-    subject: '[FANUZU] Your pre-registration is complete',
+    subject: '[FANUZU] Please verify your pre-registration email',
     eyebrow: 'FANUZU is the action fandom where your actions become contributions for the artist.',
-    title: 'Your pre-registration is complete.',
+    title: 'Verify your email',
     intro: (a) => `Your pre-registration for ${a}'s fandom planet has been received.`,
     rewardLine: (n) => `Reserved first contribution: ${n} POP (paid out once you complete FANUZU's official launch sign-up)`,
     referralLabel: 'Your referral code',
@@ -49,9 +49,9 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     verifyNote:'Some events, like fandom ranking events, only count registrations with a verified email.',
   },
   ja: {
-    subject: '[FANUZU] 事前登録が完了しました',
+    subject: '[FANUZU] 事前登録のメール認証をお願いします',
     eyebrow: '行動がアーティストへの貢献になる、アクションファンダムFANUZUです。',
-    title: '事前登録が完了しました。',
+    title: 'メール認証を完了してください',
     intro: (a) => `${a}のファンダム惑星への事前登録を受け付けました。`,
     rewardLine: (n) => `予約された最初の貢献: ${n} POP（FANUZU正式オープンの会員登録完了後に支給されます）`,
     referralLabel: '紹介コード',
@@ -61,9 +61,9 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     verifyNote:'ファンダムランキングなど一部のイベントは、メール認証が完了した登録のみ反映されます。',
   },
   es: {
-    subject: '[FANUZU] Tu preinscripción se ha completado',
+    subject: '[FANUZU] Verifica tu correo de preinscripción',
     eyebrow: 'FANUZU es el fandom de acción donde tus acciones se convierten en contribución para el artista.',
-    title: 'Tu preinscripción se ha completado.',
+    title: 'Verifica tu correo electrónico',
     intro: (a) => `Hemos recibido tu preinscripción para el planeta del fandom de ${a}.`,
     rewardLine: (n) => `Primera contribución reservada: ${n} POP (se paga tras completar el registro del lanzamiento oficial de FANUZU)`,
     referralLabel: 'Tu código de referido',
@@ -73,9 +73,9 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     verifyNote:'Algunos eventos, como los de ranking de fandom, solo cuentan registros con correo verificado.',
   },
   zhHans: {
-    subject: '[FANUZU] 预注册已完成',
+    subject: '[FANUZU] 请验证你的预注册邮箱',
     eyebrow: 'FANUZU 是让你的行动化为对艺人贡献的行动粉丝团。',
-    title: '预注册已完成。',
+    title: '请完成邮箱验证',
     intro: (a) => `你为${a}粉丝星球提交的预注册已收到。`,
     rewardLine: (n) => `已预留的首个贡献：${n} POP（将在完成FANUZU正式上线的注册流程后发放）`,
     referralLabel: '我的推荐码',
@@ -85,21 +85,21 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     verifyNote:'部分活动（如粉丝团排名赛）仅计入已验证邮箱的注册。',
   },
   zhHant: {
-    subject: '[FANUZU] 預先註冊已完成',
+    subject: '[FANUZU] 請完成預先登記的電子郵件驗證',
     eyebrow: 'FANUZU 是讓你的行動化為對藝人貢獻的行動粉絲團。',
-    title: '預先註冊已完成。',
+    title: '請完成電子郵件驗證',
     intro: (a) => `你為${a}粉絲星球提交的預先註冊已收到。`,
     rewardLine: (n) => `已預留的首個貢獻：${n} POP（將在完成FANUZU正式上線的註冊流程後發放）`,
     referralLabel: '我的推薦碼',
     referralNote: '分享你的推薦碼，使用者和你都將獲得100 POP。',
     closingLine: 'FANUZU正式上線的那一刻，我們會第一時間通知你。',
-    verifyLabel:'驗證郵箱',
-    verifyNote:'部分活動（如粉絲團排名賽）僅計入已驗證郵箱的註冊。',
+    verifyLabel:'驗證電子郵件',
+    verifyNote:'部分活動（例如粉絲團排名活動）僅計入已完成電子郵件驗證的登記。',
   },
   id: {
-    subject: '[FANUZU] Pra-pendaftaranmu selesai',
+    subject: '[FANUZU] Harap verifikasi email pra-pendaftaranmu',
     eyebrow: 'FANUZU adalah action fandom tempat aksimu menjadi kontribusi untuk sang artis.',
-    title: 'Pra-pendaftaranmu selesai.',
+    title: 'Selesaikan verifikasi emailmu',
     intro: (a) => `Pra-pendaftaranmu untuk planet fandom ${a} telah kami terima.`,
     rewardLine: (n) => `Kontribusi pertama yang disiapkan: ${n} POP (diberikan setelah kamu menyelesaikan pendaftaran peluncuran resmi FANUZU)`,
     referralLabel: 'Kode undanganmu',
@@ -109,9 +109,9 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     verifyNote:'Beberapa event, seperti ranking fandom, hanya menghitung pendaftaran dengan email terverifikasi.',
   },
   fil: {
-    subject: '[FANUZU] Kumpleto na ang pre-registration mo',
+    subject: '[FANUZU] I-verify ang iyong pre-registration email',
     eyebrow: 'Ang FANUZU ay ang action fandom kung saan ang mga kilos mo ay nagiging kontribusyon para sa artist.',
-    title: 'Kumpleto na ang pre-registration mo.',
+    title: 'Kumpletuhin ang email verification',
     intro: (a) => `Natanggap na ang pre-registration mo para sa planeta ng fandom ng ${a}.`,
     rewardLine: (n) => `Nakalaang unang kontribusyon: ${n} POP (ibibigay pagkatapos mong kumpletuhin ang opisyal na launch sign-up ng FANUZU)`,
     referralLabel: 'Invite code mo',
@@ -121,9 +121,9 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     verifyNote:'May mga event, tulad ng fandom ranking, na binibilang lang ang rehistrong may verified na email.',
   },
   th: {
-    subject: '[FANUZU] การลงทะเบียนล่วงหน้าของคุณเสร็จสมบูรณ์',
+    subject: '[FANUZU] โปรดยืนยันอีเมลการลงทะเบียนล่วงหน้าของคุณ',
     eyebrow: 'FANUZU คือ action fandom ที่การกระทำของคุณกลายเป็นการสนับสนุนศิลปิน',
-    title: 'การลงทะเบียนล่วงหน้าของคุณเสร็จสมบูรณ์แล้ว',
+    title: 'โปรดยืนยันอีเมลของคุณ',
     intro: (a) => `เราได้รับการลงทะเบียนล่วงหน้าของคุณสำหรับดาวเคราะห์แฟนด้อมของ ${a} แล้ว`,
     rewardLine: (n) => `การสนับสนุนแรกที่จองไว้: ${n} POP (มอบให้หลังจากคุณลงทะเบียนเปิดตัวอย่างเป็นทางการของ FANUZU เสร็จสมบูรณ์)`,
     referralLabel: 'รหัสเชิญของคุณ',
@@ -138,7 +138,9 @@ function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Trust signals reuse the site's own footer copy (lib/i18n.ts) rather than
@@ -153,23 +155,23 @@ function renderHtml(copy: EmailCopy, params: PreregEmailParams): string {
 
   return `
     <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;background:#ffffff;">
-      <div style="background:linear-gradient(135deg,#FF7DDD,#9675F5);padding:20px 24px;border-radius:16px 16px 0 0;">
+      <div style="background:#C5A0F4;background:linear-gradient(135deg,#FF7DDD,#9675F5);padding:20px 24px;border-radius:16px 16px 0 0;">
         <span style="font-size:15px;font-weight:800;letter-spacing:.04em;color:#080914;">FANUZU</span>
       </div>
       <div style="border:1px solid #ECE7F5;border-top:none;border-radius:0 0 16px 16px;padding:28px 24px 24px;color:#1a1030;">
         <p style="font-size:12.5px;line-height:1.6;color:#8A7FA0;margin:0 0 18px;">${copy.eyebrow}</p>
         <h1 style="font-size:20px;margin:0 0 16px;">${copy.title}</h1>
         <p style="font-size:14px;line-height:1.6;color:#40384d;margin:0 0 20px;">${copy.intro(artistName)}</p>
+        <div style="text-align:center;margin:0 0 20px;">
+          <a href="${escapeHtml(params.verifyUrl)}" style="display:inline-block;background:#6541C9;color:#ffffff;font-weight:700;font-size:16px;padding:16px 28px;border-radius:999px;text-decoration:none;">${copy.verifyLabel}</a>
+          <p style="font-size:13px;line-height:1.6;color:#40384d;margin:10px 0 0;">${copy.verifyNote}</p>
+        </div>
         <div style="background:#f6f3ff;border-radius:12px;padding:16px 20px;margin:0 0 20px;">
           <p style="font-size:13px;line-height:1.6;margin:0;color:#1a1030;">${copy.rewardLine(params.rewardAmount)}</p>
         </div>
         <p style="font-size:12px;color:#6b6478;margin:0 0 4px;">${copy.referralLabel}</p>
         <p style="font-size:16px;font-weight:700;letter-spacing:.02em;margin:0 0 12px;">${referralCode}</p>
         <p style="font-size:12.5px;line-height:1.6;color:#6b6478;margin:0 0 24px;">${copy.referralNote}</p>
-        <div style="text-align:center;margin:0 0 20px;">
-          <a href="${escapeHtml(params.verifyUrl)}" style="display:inline-block;background:linear-gradient(135deg,#FF7DDD,#9675F5);color:#080914;font-weight:700;font-size:13.5px;padding:12px 28px;border-radius:999px;text-decoration:none;">${copy.verifyLabel}</a>
-          <p style="font-size:11.5px;line-height:1.5;color:#8A7FA0;margin:10px 0 0;">${copy.verifyNote}</p>
-        </div>
         <p style="font-size:13.5px;line-height:1.6;color:#1a1030;margin:0;">${copy.closingLine}</p>
       </div>
       <div style="padding:20px 24px 0;">
@@ -190,8 +192,7 @@ export async function sendPreregConfirmationEmail(params: PreregEmailParams): Pr
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!apiKey || !from) {
-    console.warn('sendPreregConfirmationEmail skipped: RESEND_API_KEY or EMAIL_FROM is not set.');
-    return;
+    throw new Error('RESEND_API_KEY or EMAIL_FROM is not set.');
   }
 
   const copy = EMAIL_COPY[params.lang] || EMAIL_COPY.en;
@@ -206,11 +207,11 @@ export async function sendPreregConfirmationEmail(params: PreregEmailParams): Pr
       to: params.to,
       subject: copy.subject,
       html: renderHtml(copy, params),
+      text: [copy.title, copy.intro(params.artistName), copy.verifyLabel, params.verifyUrl, copy.verifyNote, copy.rewardLine(params.rewardAmount), `${copy.referralLabel}: ${params.referralCode}`, copy.referralNote, copy.closingLine, T[params.lang].footer.company, T[params.lang].footer.contact].join('\n\n'),
     }),
   });
 
   if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`Resend request failed (${res.status}): ${text}`);
+    throw new Error(`Resend request failed (${res.status})`);
   }
 }

@@ -838,6 +838,7 @@ export default function AdminPage() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [resendingId, setResendingId] = useState<number | null>(null);
 
   const [basePartners, setBasePartners] = useState<BasePartnerRow[] | null>(null);
   const [basePartnerError, setBasePartnerError] = useState('');
@@ -1178,6 +1179,33 @@ export default function AdminPage() {
   function handleReferralSearch(e: React.FormEvent) {
     e.preventDefault();
     loadReferralProgram(password, { q: searchQ, hasReferral: hasReferralFilter, from: fromDate, to: toDate });
+  }
+
+  async function handleResendVerification(id: number, email: string) {
+    if (resendingId !== null || !window.confirm(`${email}에 인증 메일을 현지 언어로 다시 발송할까요?`)) return;
+    setResendingId(id);
+    try {
+      const res = await fetch(`/api/admin/preregistrations/${id}/resend`, {
+        method: 'POST',
+        headers: { 'x-admin-password': password },
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const names: Record<string, string> = { ko: '한국어', en: '영어', ja: '일본어', es: '스페인어', zhHans: '중국어(간체)', zhHant: '중국어(번체)', id: '인도네시아어', fil: '필리핀어', th: '태국어' };
+        window.alert(`인증 메일 발송 요청이 접수되었습니다. (${names[data.lang] ?? data.lang})`);
+      } else if (data.error === 'cooldown') {
+        window.alert('재발송은 10분에 한 번만 가능합니다.');
+      } else if (data.error === 'already_verified' || data.error === 'not_found') {
+        window.alert('이미 인증되었거나 삭제된 사전등록입니다.');
+      } else {
+        window.alert('메일 발송 요청에 실패했습니다. 발송 상태를 확인하거나 10분 후 다시 시도해주세요.');
+      }
+      loadReferralProgram(password, { q: searchQ, hasReferral: hasReferralFilter, from: fromDate, to: toDate });
+    } catch {
+      window.alert('네트워크 오류입니다. 발송 상태를 먼저 확인해주세요.');
+    } finally {
+      setResendingId(null);
+    }
   }
 
   async function handleDeleteRegistration(id: number, email: string) {
@@ -1589,6 +1617,23 @@ export default function AdminPage() {
                         <td style={{ padding: '8px 12px 8px 0', textTransform: 'capitalize' }}>{r.rewardStatus}</td>
                         <td style={{ padding: '8px 12px 8px 0', color: r.emailVerified ? '#9675F5' : '#6B6478' }}>
                           {r.emailVerified ? '인증됨' : '미인증'}
+                          {!r.emailVerified && (
+                            <button
+                              type="button"
+                              onClick={() => handleResendVerification(r.id, r.email)}
+                              disabled={resendingId !== null}
+                              style={{
+                                display: 'block', marginTop: 5, padding: '5px 8px',
+                                background: 'transparent', color: '#FF7DDD',
+                                border: '1px solid rgba(255,125,221,.35)', borderRadius: 6,
+                                fontSize: 11.5, whiteSpace: 'nowrap',
+                                cursor: resendingId !== null ? 'default' : 'pointer',
+                                opacity: resendingId !== null ? .6 : 1,
+                              }}
+                            >
+                              {resendingId === r.id ? '발송 중…' : '인증 메일 재발송'}
+                            </button>
+                          )}
                         </td>
                         <td style={{ padding: '8px 12px 8px 0', color: '#9089A0' }}>{new Date(r.createdAt).toLocaleDateString()}</td>
                         <td style={{ padding: '8px 12px 8px 0', textAlign: 'right' }}>

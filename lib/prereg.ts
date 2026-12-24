@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { ensureSchema, getPool } from './db';
 import { LANGS, type Lang } from './i18n';
 import { sendPreregConfirmationEmail } from './email';
+import { storedPreregLang } from './prereg-localization';
 import { normalizeArtistSlug } from './artists';
 import { getArtistBySlug } from './artist-registry';
 import { findBasePartnerByCode } from './base-partners';
@@ -371,7 +372,7 @@ export async function submitPreregistration(
       rewardAmount,
       referralCode,
       hasRef: !!referrer,
-      verifyUrl: `${SITE_URL}/api/prereg/verify?token=${emailVerifyToken}`,
+      verifyUrl: verificationUrl(emailVerifyToken, resolveLang(language)),
     });
   } catch (err) {
     console.error('sendPreregConfirmationEmail failed:', err);
@@ -389,7 +390,64 @@ export async function submitPreregistration(
   };
 }
 
+function verificationUrl(token: string, lang: Lang): string {
+  const url = new URL('/api/prereg/verify', SITE_URL);
+  url.searchParams.set('token', token);
+  url.searchParams.set('lang', lang);
+  return url.toString();
+}
+
+export type ResendVerificationResult =
+  | { success: true; lang: Lang }
+  | { success: false; error: 'not_found' | 'already_verified' | 'cooldown' | 'send_failed' };
+
+// Admin-only entry point. Atomically claim a resend slot for an unverified
+// row, preserving its original token, referral and all registration/reward data.
+export async function resendPreregVerification(id: number): Promise<ResendVerificationResult> {
+  await ensureSchema();
+  const pool = getPool();
+  const { rows } = await pool.query<{
+    email: string; language: string | null; utm_campaign: string | null;
+    artist_name_input: string; reward_amount: number; referral_code: string;
+    referred_by_id: number | null; email_verify_token: string;
+  }>(
+    `UPDATE preregistrations
+       SET email_resend_at = now(), email_verify_token = COALESCE(email_verify_token, $2)
+     WHERE id = $1 AND email_verified_at IS NULL
+       AND (email_resend_at IS NULL OR email_resend_at < now() - interval '10 minutes')
+     RETURNING email, language, utm_campaign, artist_name_input, reward_amount,
+               referral_code, referred_by_id, email_verify_token`,
+    [id, randomUUID()]
+  );
+  const row = rows[0];
+  if (!row) {
+    const existing = await pool.query<{ email_verified_at: string | null }>(
+      'SELECT email_verified_at FROM preregistrations WHERE id = $1', [id]
+    );
+    if (!existing.rows[0]) return { success: false, error: 'not_found' };
+    return { success: false, error: existing.rows[0].email_verified_at ? 'already_verified' : 'cooldown' };
+  }
+  const lang = storedPreregLang(row.language, row.utm_campaign);
+  try {
+    await sendPreregConfirmationEmail({
+      to: row.email,
+      lang,
+      artistName: row.artist_name_input,
+      rewardAmount: row.reward_amount,
+      referralCode: row.referral_code,
+      hasRef: row.referred_by_id !== null,
+      verifyUrl: verificationUrl(row.email_verify_token, lang),
+    });
+    return { success: true, lang };
+  } catch (err) {
+    // Keep cooldown after an ambiguous delivery failure to avoid duplicates.
+    console.error('admin verification resend failed:', err);
+    return { success: false, error: 'send_failed' };
+  }
+}
+
 export interface VerifyEmailResult {
+  lang?: Lang;
   // Token matched a registration at all.
   verified: boolean;
   // This call is what set email_verified_at (it was previously null) — false
@@ -418,8 +476,8 @@ export async function verifyPreregEmail(token: string): Promise<VerifyEmailResul
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query<{ id: number; email_verified_at: string | null; marketing_consent: boolean }>(
-      'SELECT id, email_verified_at, marketing_consent FROM preregistrations WHERE email_verify_token = $1 FOR UPDATE',
+    const { rows } = await client.query<{ id: number; email_verified_at: string | null; marketing_consent: boolean; language: string | null; utm_campaign: string | null }>(
+      'SELECT id, email_verified_at, marketing_consent, language, utm_campaign FROM preregistrations WHERE email_verify_token = $1 FOR UPDATE',
       [token]
     );
     const row = rows[0];
@@ -432,7 +490,7 @@ export async function verifyPreregEmail(token: string): Promise<VerifyEmailResul
       await client.query('UPDATE preregistrations SET email_verified_at = now() WHERE id = $1', [row.id]);
     }
     await client.query('COMMIT');
-    return { verified: true, firstVerify: !alreadyVerified, marketingConsent: row.marketing_consent };
+    return { verified: true, firstVerify: !alreadyVerified, marketingConsent: row.marketing_consent, lang: storedPreregLang(row.language, row.utm_campaign) };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
