@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useState } from 'react';
 import { formatKst } from '@/lib/kst';
+import { normalizeArtistSlug } from '@/lib/artists';
 
 interface ArtistCount {
   artist: string;
@@ -821,6 +822,7 @@ export default function AdminPage() {
   const [counts, setCounts] = useState<ArtistCount[] | null>(null);
   const [total, setTotal] = useState(0);
   const [artists, setArtists] = useState<Artist[] | null>(null);
+  const [promoting, setPromoting] = useState<string | null>(null);
   const [utm, setUtm] = useState<UtmRow[] | null>(null);
   const [referrals, setReferrals] = useState<ReferralRow[] | null>(null);
   const [countries, setCountries] = useState<CountryRow[] | null>(null);
@@ -1239,6 +1241,33 @@ export default function AdminPage() {
     setArtists((prev) => (prev ? prev.map((a) => (a.id === updated.id ? updated : a)) : prev));
   }
 
+  // Promotes a fan-typed name from "아티스트별 사전등록" (counted but not
+  // yet in the registry, so invisible to the public ranking) into a real
+  // artist row — see lib/artist-registry.ts's createArtistFromCustomName
+  // for why this stays a deliberate one-at-a-time admin action instead of
+  // automatic.
+  async function handlePromote(name: string) {
+    setPromoting(name);
+    try {
+      const res = await fetch('/api/admin/artists/promote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+        body: JSON.stringify({ name }),
+      });
+      if (!res.ok) {
+        window.alert('등록하지 못했습니다. 다시 시도해주세요.');
+        return;
+      }
+      const data = await res.json();
+      setArtists((prev) => (prev ? [...prev, data.artist as Artist] : prev));
+    } catch {
+      window.alert('네트워크 오류입니다. 다시 시도해주세요.');
+    } finally {
+      setPromoting(null);
+    }
+  }
+
+  const registeredSlugs = new Set((artists ?? []).map((a) => a.slug));
   const maxCount = counts && counts.length > 0 ? counts[0].count : 1;
   const authed = !!password && !!counts && !!artists && !!utm && !!referrals;
 
@@ -1361,26 +1390,49 @@ export default function AdminPage() {
                 <span style={{ fontSize: 13, color: '#9089A0' }}>총 사전등록 {total.toLocaleString()}건</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {counts!.map((c) => (
-                  <div key={c.artist} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ width: 140, flex: '0 0 auto', fontSize: 13.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {c.artist}
+                {counts!.map((c) => {
+                  const isRegistered = registeredSlugs.has(normalizeArtistSlug(c.artist));
+                  return (
+                    <div key={c.artist} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <div style={{ width: 140, flex: '0 0 auto', fontSize: 13.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {c.artist}
+                      </div>
+                      <div style={{ flex: 1, background: 'rgba(255,255,255,.06)', borderRadius: 6, overflow: 'hidden', height: 22 }}>
+                        <div
+                          style={{
+                            width: `${Math.max(2, (c.count / maxCount) * 100)}%`,
+                            height: '100%',
+                            background: 'linear-gradient(90deg,#FF7DDD,#9675F5)',
+                            borderRadius: 6,
+                          }}
+                        />
+                      </div>
+                      <div style={{ width: 56, flex: '0 0 auto', textAlign: 'right', fontSize: 13.5, fontWeight: 700 }}>
+                        {c.count.toLocaleString()}
+                      </div>
+                      {!isRegistered && (
+                        <button
+                          onClick={() => handlePromote(c.artist)}
+                          disabled={promoting === c.artist}
+                          style={{
+                            flex: '0 0 auto',
+                            background: promoting === c.artist ? 'rgba(255,255,255,.08)' : '#9675F5',
+                            color: promoting === c.artist ? '#6B6478' : '#080914',
+                            fontWeight: 700,
+                            fontSize: 11.5,
+                            padding: '6px 11px',
+                            border: 'none',
+                            borderRadius: 7,
+                            cursor: promoting === c.artist ? 'default' : 'pointer',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {promoting === c.artist ? '등록 중···' : '등록하기'}
+                        </button>
+                      )}
                     </div>
-                    <div style={{ flex: 1, background: 'rgba(255,255,255,.06)', borderRadius: 6, overflow: 'hidden', height: 22 }}>
-                      <div
-                        style={{
-                          width: `${Math.max(2, (c.count / maxCount) * 100)}%`,
-                          height: '100%',
-                          background: 'linear-gradient(90deg,#FF7DDD,#9675F5)',
-                          borderRadius: 6,
-                        }}
-                      />
-                    </div>
-                    <div style={{ width: 56, flex: '0 0 auto', textAlign: 'right', fontSize: 13.5, fontWeight: 700 }}>
-                      {c.count.toLocaleString()}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
                 {counts!.length === 0 && <p style={{ color: '#6B6478', fontSize: 13 }}>아직 사전등록이 없습니다.</p>}
               </div>
             </div>

@@ -176,6 +176,49 @@ export async function getVerifiedArtistCounts(): Promise<VerifiedArtistCount[]> 
   return rows.map((r) => ({ artist: r.artist_name, count: Number(r.count) }));
 }
 
+export interface PromotedArtist {
+  artist: ArtistRecord;
+  // How many existing preregistrations (typed before this row existed,
+  // left unlinked per the doc comment on preregistrations.artist_id) just
+  // got linked and therefore started counting toward the public ranking.
+  linkedCount: number;
+}
+
+// Promotes a fan-typed custom artist name — one that never matched an
+// existing row via getArtistBySlug (see lib/prereg.ts), so it stayed
+// invisible to the public ranking — into a real registry row, from the
+// admin's "아티스트별 사전등록" list. Deliberately a manual, one-at-a-time
+// admin action rather than automatic on every custom submission: the same
+// fandom typed under different spellings would otherwise fragment into
+// separate competing ranking entries with no way to merge them back (see
+// getVerifiedArtistCounts), and this is a cash-prize ranking — anyone
+// could otherwise spin up a junk/offensive entry with zero review.
+// ON CONFLICT is a no-op update (not DO NOTHING) so it still returns the
+// row if two admins promote the same name at once, rather than erroring.
+export async function createArtistFromCustomName(rawName: string): Promise<PromotedArtist> {
+  await ensureSchema();
+  const pool = getPool();
+  const name = rawName.trim();
+  const slug = normalizeArtistSlug(name);
+
+  const { rows } = await pool.query<ArtistRow>(
+    `INSERT INTO artists (slug, artist_name)
+     VALUES ($1, $2)
+     ON CONFLICT (slug) DO UPDATE SET slug = artists.slug
+     RETURNING *`,
+    [slug, name]
+  );
+  const artist = mapRow(rows[0]);
+
+  const result = await pool.query(
+    `UPDATE preregistrations SET artist_id = $1
+     WHERE artist_name_normalized = $2 AND artist_id IS NULL`,
+    [artist.id, slug]
+  );
+
+  return { artist, linkedCount: result.rowCount ?? 0 };
+}
+
 export interface ArtistUpdateInput {
   fandomName?: string | null;
   agency?: string | null;
