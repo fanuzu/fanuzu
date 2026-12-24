@@ -472,8 +472,14 @@ export default function RankingSection() {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 8,
-                filter: 'blur(7px)',
-                opacity: 0.55,
+                // 7px/0.55 (the old setting, from when these rows held no
+                // real text) washed short bold names out into flat bars
+                // indistinguishable from plain placeholders — defeating
+                // the point of showing real names at all. Lighter blur +
+                // higher opacity keeps names soft/illegible-at-a-glance
+                // but visibly text-shaped.
+                filter: 'blur(3px)',
+                opacity: 0.8,
                 pointerEvents: 'none',
                 userSelect: 'none',
               }}
