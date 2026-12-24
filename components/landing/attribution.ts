@@ -14,6 +14,7 @@ const AUTO_OPENED_KEY = 'fanuzu_prereg_auto_opened';
 // from the same device (e.g. helping a friend) — only the unprompted
 // pop-open is suppressed.
 const REGISTERED_KEY = 'fanuzu_registered';
+const MY_REFERRAL_CODE_KEY = 'fanuzu_my_referral_code';
 // Referral program spec section 13: an invite link's ref/artist/UTM params
 // stay usable for 30 days after landing, not forever — someone who clicked a
 // link once in January shouldn't still be crediting that referrer in June.
@@ -135,4 +136,36 @@ export function markRegisteredOnThisDevice(): void {
   try {
     localStorage.setItem(REGISTERED_KEY, '1');
   } catch {}
+}
+
+// A fan's own referral code, so any "invite friends" surface elsewhere on
+// the site (not just the one-time post-signup result screen) can build a
+// real, trackable share link for someone who has already registered on
+// this device — see RankingSection's locked-state invite button.
+export function saveMyReferralCode(code: string): void {
+  try {
+    localStorage.setItem(MY_REFERRAL_CODE_KEY, code);
+  } catch {}
+}
+
+export function getMyReferralCode(): string | null {
+  try {
+    return localStorage.getItem(MY_REFERRAL_CODE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+// Same URL shape PreregFormContent's result-screen share buttons already
+// build — pulled out here so a second "invite friends" surface (the
+// ranking section's locked-state button) can build an identical,
+// correctly-attributed link without duplicating this logic.
+export function buildReferralShareUrl(code: string, artistName?: string): URL {
+  const shareUrl = new URL(window.location.origin);
+  shareUrl.searchParams.set('ref', code);
+  if (artistName) shareUrl.searchParams.set('artist', artistName);
+  shareUrl.searchParams.set('utm_source', 'referral');
+  shareUrl.searchParams.set('utm_medium', 'share');
+  shareUrl.searchParams.set('utm_campaign', 'invite_code');
+  return shareUrl;
 }

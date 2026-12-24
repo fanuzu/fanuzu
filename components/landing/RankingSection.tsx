@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useLang } from '@/components/providers/LangProvider';
 import { usePreregModal } from '@/components/providers/PreregModalProvider';
 import ArtistPlanetName from './ArtistPlanetName';
+import { getMyReferralCode, buildReferralShareUrl } from './attribution';
 
 interface RankingRow {
   artist: string;
@@ -85,6 +86,31 @@ export default function RankingSection() {
   const [data, setData] = useState<RankingApiResponse | null>(null);
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => Date.now());
+
+  // Resolved after mount, not during render — a fan who already registered
+  // on this device gets a real "invite friends" action right here, at the
+  // moment they're most curious about the (still locked) ranking; one who
+  // hasn't yet still has the existing CTA button below, which registers
+  // them first. null on both server and first client render avoids a
+  // hydration mismatch (localStorage isn't readable during SSR).
+  const [myReferralCode, setMyReferralCode] = useState<string | null>(null);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  useEffect(() => {
+    setMyReferralCode(getMyReferralCode());
+  }, []);
+
+  function handleInviteShare() {
+    if (!myReferralCode) return;
+    const url = buildReferralShareUrl(myReferralCode).toString();
+    const text = tr.prereg.shareMessage.replace('{code}', myReferralCode).replace('{url}', url);
+    if (navigator.share) {
+      navigator.share({ text, url }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+      setInviteCopied(true);
+      setTimeout(() => setInviteCopied(false), 1600);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -465,6 +491,36 @@ export default function RankingSection() {
             <p style={{ fontSize: 12, color: '#B8AFC4', lineHeight: 1.5, margin: '12px auto 0', maxWidth: 420, overflowWrap: 'anywhere' }}>
               {tr.rankingSection.lockedRewardHint}
             </p>
+            {/* Only once we actually have this fan's own referral code
+                (they registered on this device already) — someone who
+                hasn't yet gets the main CTA above instead, which
+                registers them first; sharing before that would have no
+                code to attribute the invite to. */}
+            {myReferralCode && (
+              <div style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid rgba(255,255,255,.08)' }}>
+                <p style={{ fontSize: 13, color: '#D0C5E0', lineHeight: 1.5, margin: '0 0 12px', maxWidth: 360, marginLeft: 'auto', marginRight: 'auto' }}>
+                  {tr.rankingSection.inviteToClimbLine}
+                </p>
+                <button
+                  onClick={handleInviteShare}
+                  style={{
+                    background: 'rgba(255,255,255,.06)',
+                    border: '1px solid rgba(255,125,221,.4)',
+                    color: '#F5F3FF',
+                    fontWeight: 700,
+                    fontSize: 14,
+                    padding: '12px 20px',
+                    borderRadius: 999,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                    width: '100%',
+                    maxWidth: 320,
+                  }}
+                >
+                  {inviteCopied ? tr.prereg.copiedLabel : tr.prereg.btnShare}
+                </button>
+              </div>
+            )}
           </div>
         )}
 

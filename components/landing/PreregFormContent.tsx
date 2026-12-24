@@ -5,7 +5,7 @@ import { useLang } from '@/components/providers/LangProvider';
 import ArtistSelect from './ArtistSelect';
 import ArtistPlanetName from './ArtistPlanetName';
 import FandomProgress from './FandomProgress';
-import { readAttribution, markRegisteredOnThisDevice, type Attribution } from './attribution';
+import { readAttribution, markRegisteredOnThisDevice, saveMyReferralCode, buildReferralShareUrl, type Attribution } from './attribution';
 
 interface PreregResult {
   hasRef: boolean;
@@ -199,6 +199,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
       });
       setFormStatus('success');
       markRegisteredOnThisDevice();
+      if (data.referralCode) saveMyReferralCode(data.referralCode);
     } catch {
       setFormStatus('error');
       setErrorText(tr.errors.networkError);
@@ -210,13 +211,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
   // to a Discord server wants just the code; one DMing a friend wants the
   // full link; one on mobile wants the OS share sheet.
   function buildShareUrl(code: string): URL {
-    const shareUrl = new URL(window.location.origin);
-    shareUrl.searchParams.set('ref', code);
-    if (artistName) shareUrl.searchParams.set('artist', artistName);
-    shareUrl.searchParams.set('utm_source', 'referral');
-    shareUrl.searchParams.set('utm_medium', 'share');
-    shareUrl.searchParams.set('utm_campaign', 'invite_code');
-    return shareUrl;
+    return buildReferralShareUrl(code, artistName);
   }
 
   function copyCode() {
