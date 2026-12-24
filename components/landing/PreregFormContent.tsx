@@ -521,6 +521,10 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
           <div style={{ background: 'rgba(255,125,221,.08)', border: '1px solid rgba(255,125,221,.32)', borderRadius: 20, padding: 32 }}>
             <p style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.4, margin: '0 0 10px', color: '#F5F3FF' }}>{resultTitle}</p>
             <p style={{ fontSize: 14, lineHeight: 1.6, color: '#B8AFC4', margin: '0 0 24px' }}>{resultBody}</p>
+            <div role="status" style={{ background: 'rgba(150,117,245,.16)', border: '1px solid rgba(150,117,245,.5)', borderRadius: 12, padding: '14px 16px', margin: '0 0 20px', textAlign: 'left' }}>
+              <p style={{ color: '#F5F3FF', fontSize: 14, fontWeight: 600, lineHeight: 1.65, margin: '0 0 8px' }}>{tr.prereg.verifyEmailHint}</p>
+              <p style={{ color: '#D8C9FF', fontSize: 13, overflowWrap: 'anywhere', margin: 0 }}>{email}</p>
+            </div>
             <div
               style={{
                 display: 'grid',

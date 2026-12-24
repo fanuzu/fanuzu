@@ -36,7 +36,7 @@ export interface TranslationSet {
     age14Consent: string; termsConsent: string; privacyConsentLabel: string; marketingConsent: string; viewDoc: string;
     trustNote: string;
     submit: string; submitting: string; error: string;
-    resultTitleRef: string; resultBodyRef: string; resultTitleNoRef: string; resultBodyNoRef: string;
+    resultTitleRef: string; resultBodyRef: string; resultTitleNoRef: string; resultBodyNoRef: string; verifyEmailHint: string;
     rArtist: string; rStatus: string; rStatusVal: string; rReward: string;
     rReferralCode: string; rBadgeLabel: string; rRewardStatus: string;
     btnCopyCode: string; btnCopyLink: string; btnShare: string; btnShareX: string;
@@ -146,6 +146,7 @@ ko: {
     resultBodyRef:'나와 추천인 모두에게 100 POP 예약.',
     resultTitleNoRef:'사전등록 완료.',
     resultBodyNoRef:'첫 기여 50 POP 예약됨.',
+    verifyEmailHint:"이메일을 인증해 주세요. 받은편지함에서 FANUZU 인증 메일을 찾고, 보이지 않으면 스팸함도 확인해 주세요.",
     rArtist:'관심 최애',rStatus:'행성 참여 상태',rStatusVal:'생성 대기',rReward:'나의 첫 기여',rReferralCode:'나의 INVITE CODE',rBadgeLabel:'지급된 뱃지',rRewardStatus:'출시 후 최초 로그인 시 지급',
     btnCopyCode:'INVITE CODE 복사',btnCopyLink:'초대 링크 복사',btnShare:'공유하기',btnShareX:'X에 공유',
     btnPassport:'FANUZU PASSPORT 미리보기',copiedLabel:'복사됨',
@@ -237,6 +238,7 @@ en: {
     resultBodyRef:'100 POP reserved for you and your referrer.',
     resultTitleNoRef:'You’re pre-registered.',
     resultBodyNoRef:'Your first 50 POP is reserved.',
+    verifyEmailHint:"Verify your email. Look for the FANUZU verification email in your inbox, and check your spam folder if you cannot find it.",
     rArtist:'Artist of interest',rStatus:'Planet status',rStatusVal:'Awaiting creation',rReward:'My first contribution',rReferralCode:'My INVITE CODE',rBadgeLabel:'Badge earned',rRewardStatus:'Granted on first login after launch',
     btnCopyCode:'Copy INVITE CODE',btnCopyLink:'Copy invite link',btnShare:'Share',btnShareX:'Share on X',
     btnPassport:'Preview my FANUZU PASSPORT',copiedLabel:'Copied',
@@ -328,6 +330,7 @@ ja: {
     resultBodyRef:'あなたと紹介者に100 POPを予約。',
     resultTitleNoRef:'事前登録完了。',
     resultBodyNoRef:'最初の50 POPを予約済み。',
+    verifyEmailHint:"メール認証をお願いします。受信トレイでFANUZUの認証メールを確認し、見つからない場合は迷惑メールフォルダもご確認ください。",
     rArtist:'関心アーティスト',rStatus:'惑星参加状態',rStatusVal:'生成待ち',rReward:'私の最初の貢献',rReferralCode:'私のINVITE CODE',rBadgeLabel:'獲得したバッジ',rRewardStatus:'リリース後、初回ログイン時に付与',
     btnCopyCode:'INVITE CODEをコピー',btnCopyLink:'招待リンクをコピー',btnShare:'共有する',btnShareX:'Xでシェア',
     btnPassport:'FANUZU PASSPORTをプレビュー',copiedLabel:'コピーしました',
@@ -419,6 +422,7 @@ es: {
     resultBodyRef:'100 POP reservados para ti y quien te invitó.',
     resultTitleNoRef:'¡Ya estás preinscrito!',
     resultBodyNoRef:'Tus primeros 50 POP están reservados.',
+    verifyEmailHint:"Verifica tu correo. Busca el correo de verificación de FANUZU en tu bandeja de entrada; si no aparece, revisa el correo no deseado.",
     rArtist:'Artista de interés',rStatus:'Estado del planeta',rStatusVal:'Esperando creación',rReward:'Mi primera contribución',rReferralCode:'Mi INVITE CODE',rBadgeLabel:'Insignia obtenida',rRewardStatus:'Se otorga en el primer inicio de sesión tras el lanzamiento',
     btnCopyCode:'Copiar mi INVITE CODE',btnCopyLink:'Copiar enlace de invitación',btnShare:'Compartir',btnShareX:'Compartir en X',
     btnPassport:'Vista previa de mi FANUZU PASSPORT',copiedLabel:'Copiado',
@@ -510,6 +514,7 @@ zhHans: {
     resultBodyRef:'你和邀请人各预留 100 POP。',
     resultTitleNoRef:'预注册完成。',
     resultBodyNoRef:'首笔 50 POP 已预留。',
+    verifyEmailHint:"请验证邮箱。在收件箱中查找 FANUZU 的验证邮件；如果找不到，请查看垃圾邮件文件夹。",
     rArtist:'关注的艺人',rStatus:'星球参与状态',rStatusVal:'等待生成',rReward:'我的首个贡献',rReferralCode:'我的 INVITE CODE',rBadgeLabel:'获得的徽章',rRewardStatus:'上线后首次登录时发放',
     btnCopyCode:'复制我的 INVITE CODE',btnCopyLink:'复制邀请链接',btnShare:'分享',btnShareX:'分享到 X',
     btnPassport:'预览我的 FANUZU PASSPORT',copiedLabel:'已复制',
@@ -601,6 +606,7 @@ zhHant: {
     resultBodyRef:'你和邀請人各預留 100 POP。',
     resultTitleNoRef:'預先登記完成。',
     resultBodyNoRef:'首筆 50 POP 已預留。',
+    verifyEmailHint:"請驗證電子郵件。在收件匣中尋找 FANUZU 的驗證郵件；若找不到，請查看垃圾郵件匣。",
     rArtist:'關注的藝人',rStatus:'星球參與狀態',rStatusVal:'等待生成',rReward:'我的首個貢獻',rReferralCode:'我的 INVITE CODE',rBadgeLabel:'獲得的徽章',rRewardStatus:'上線後首次登入時發放',
     btnCopyCode:'複製我的 INVITE CODE',btnCopyLink:'複製邀請連結',btnShare:'分享',btnShareX:'分享到 X',
     btnPassport:'預覽我的 FANUZU PASSPORT',copiedLabel:'已複製',
@@ -692,6 +698,7 @@ id: {
     resultBodyRef:'100 POP disiapkan untukmu dan yang mengundangmu.',
     resultTitleNoRef:'Kamu sudah pra-daftar.',
     resultBodyNoRef:'50 POP pertamamu sudah disiapkan.',
+    verifyEmailHint:"Verifikasi emailmu. Cari email verifikasi FANUZU di kotak masuk; jika tidak ada, periksa folder spam.",
     rArtist:'Artis yang diminati',rStatus:'Status planet',rStatusVal:'Menunggu pembuatan',rReward:'Kontribusi pertamaku',rReferralCode:'INVITE CODE-ku',rBadgeLabel:'Badge diperoleh',rRewardStatus:'Diberikan saat login pertama setelah peluncuran',
     btnCopyCode:'Salin INVITE CODE',btnCopyLink:'Salin tautan undangan',btnShare:'Bagikan',btnShareX:'Bagikan di X',
     btnPassport:'Pratinjau FANUZU PASSPORT-ku',copiedLabel:'Tersalin',
@@ -783,6 +790,7 @@ fil: {
     resultBodyRef:'100 POP na nakalaan para sa’yo at sa nag-imbita sa’yo.',
     resultTitleNoRef:'Pre-registered ka na.',
     resultBodyNoRef:'Nakalaan na ang unang 50 POP mo.',
+    verifyEmailHint:"I-verify ang email mo. Hanapin ang verification email ng FANUZU sa inbox; kung wala, tingnan ang spam folder.",
     rArtist:'Artist na interesado',rStatus:'Status ng planeta',rStatusVal:'Hinihintay na malikha',rReward:'Unang kontribusyon ko',rReferralCode:'INVITE CODE ko',rBadgeLabel:'Nakuhang badge',rRewardStatus:'Ibibigay sa unang pag-login pagkatapos ilunsad',
     btnCopyCode:'Kopyahin ang INVITE CODE',btnCopyLink:'Kopyahin ang invite link',btnShare:'Ibahagi',btnShareX:'Ibahagi sa X',
     btnPassport:'I-preview ang FANUZU PASSPORT ko',copiedLabel:'Nakopya',
@@ -874,6 +882,7 @@ th: {
     resultBodyRef:'จอง 100 POP ไว้ให้ทั้งคุณและผู้แนะนำ',
     resultTitleNoRef:'คุณลงทะเบียนล่วงหน้าเรียบร้อยแล้ว',
     resultBodyNoRef:'จอง POP แรก 50 ของคุณไว้แล้ว',
+    verifyEmailHint:"โปรดยืนยันอีเมลของคุณ ค้นหาอีเมลยืนยันจาก FANUZU ในกล่องจดหมายเข้า หากไม่พบ ให้ตรวจสอบโฟลเดอร์สแปมด้วย",
     rArtist:'ศิลปินที่สนใจ',rStatus:'สถานะดาวเคราะห์',rStatusVal:'รอการสร้าง',rReward:'การสนับสนุนครั้งแรกของฉัน',rReferralCode:'INVITE CODE ของฉัน',rBadgeLabel:'แบดจ์ที่ได้รับ',rRewardStatus:'มอบให้เมื่อเข้าสู่ระบบครั้งแรกหลังเปิดตัว',
     btnCopyCode:'คัดลอก INVITE CODE',btnCopyLink:'คัดลอกลิงก์เชิญ',btnShare:'แชร์',btnShareX:'แชร์บน X',
     btnPassport:'ดูตัวอย่าง FANUZU PASSPORT ของฉัน',copiedLabel:'คัดลอกแล้ว',

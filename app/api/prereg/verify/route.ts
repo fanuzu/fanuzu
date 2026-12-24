@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { verifyPreregEmail } from '@/lib/prereg';
+import { verifyPreregEmail, type VerifyEmailResult } from '@/lib/prereg';
+import { isPreregLang } from '@/lib/prereg-localization';
+import { localePath } from '@/lib/locale';
 
 export const runtime = 'nodejs';
 
@@ -11,8 +13,10 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fanuzu.co.kr';
 // this route only needs to exist for the one click, not to be a destination
 // anyone lingers on.
 export async function GET(request: Request) {
-  const token = new URL(request.url).searchParams.get('token');
-  let result = { verified: false, firstVerify: false, marketingConsent: false };
+  const query = new URL(request.url).searchParams;
+  const token = query.get('token');
+  const requestedLang = query.get('lang');
+  let result: VerifyEmailResult = { verified: false, firstVerify: false, marketingConsent: false };
   if (token) {
     try {
       result = await verifyPreregEmail(token);
@@ -31,5 +35,6 @@ export async function GET(request: Request) {
   if (result.verified && result.firstVerify && result.marketingConsent) {
     params.set('adConv', '1');
   }
-  return NextResponse.redirect(`${SITE_URL}/?${params.toString()}`);
+  const lang = isPreregLang(requestedLang) ? requestedLang : result.lang ?? 'ko';
+  return NextResponse.redirect(new URL(`${localePath(lang)}?${params.toString()}`, SITE_URL));
 }
