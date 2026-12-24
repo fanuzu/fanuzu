@@ -7,6 +7,7 @@ import ArtistRanking from './ArtistRanking';
 import ArtistPlanetName from './ArtistPlanetName';
 
 const pillStyle: React.CSSProperties = {
+  position: 'relative',
   background: 'linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))',
   border: '1px solid rgba(255,255,255,.12)',
   borderRadius: 14,
@@ -20,6 +21,20 @@ const pillStyle: React.CSSProperties = {
   overflowWrap: 'anywhere',
   wordBreak: 'break-word',
   transition: 'transform .15s ease, box-shadow .15s ease, border-color .15s ease',
+};
+
+const newBadgeStyle: React.CSSProperties = {
+  position: 'absolute',
+  top: -7,
+  right: -7,
+  background: 'linear-gradient(135deg,#FF7DDD,#9675F5)',
+  color: '#080914',
+  fontSize: 9.5,
+  fontWeight: 800,
+  letterSpacing: '.04em',
+  padding: '3px 7px',
+  borderRadius: 999,
+  boxShadow: '0 2px 6px rgba(0,0,0,.35)',
 };
 
 export default function ArtistSelect({
@@ -106,6 +121,12 @@ export default function ArtistSelect({
             className="artist-pill"
             style={{ ...pillStyle, animation: `fadeUp .4s ease-out ${Math.min(i, 12) * 0.03}s both` }}
           >
+            {/* extraArtists are exactly the ones a fan couldn't have tapped
+                before — they only just got promoted from someone's custom-
+                typed name (see lib/artist-registry.ts's
+                createArtistFromCustomName) — worth flagging so returning
+                fans notice their fandom showed up. */}
+            {extraArtists.includes(artist) && <span style={newBadgeStyle}>NEW</span>}
             <ArtistPlanetName artist={artist} />
           </button>
         ))}
