@@ -6,6 +6,15 @@ import { SITE_URL } from './site';
 
 export { SITE_URL };
 
+// The site-wide default share-link image (app/opengraph-image.png, a
+// static 1024x1024 file — not Next's auto-wired file-convention image,
+// which turned out NOT to reliably compose with this file's own
+// generateMetadata once the app moved to route groups: no og:image tag
+// at all was being emitted for the plain home page. Stated explicitly
+// here instead, so every page's metadata is self-contained and correct
+// regardless of that file-convention's scoping behavior.
+const DEFAULT_OG_IMAGE = { url: `${SITE_URL}/opengraph-image.png`, width: 1024, height: 1024 };
+
 // Shared by every route group's root layout — Next 14 moved themeColor
 // off the `metadata` export (deprecated there) onto this separate one.
 export const siteViewport: Viewport = {
@@ -136,20 +145,13 @@ export function buildLandingMetadata({
       type: 'website',
       locale: OG_LOCALE[lang],
       alternateLocale: alternateLocales,
-      // No explicit `images` when ogImage is unset (plain home page, no
-      // ?artist=): Next's own opengraph-image.tsx file convention already
-      // supplies og:image/twitter:image for that case, and restating it
-      // here would just duplicate the tag.
-      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630 }] } : {}),
+      images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : [DEFAULT_OG_IMAGE],
     },
-    // Always declared (not just when ogImage is set) so every page gets an
-    // explicit twitter:card, instead of home's default case silently
-    // depending on X/Twitter choosing to fall back to the og: tags.
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      ...(ogImage ? { images: [ogImage] } : {}),
+      images: [ogImage ?? DEFAULT_OG_IMAGE.url],
     },
   };
 }
@@ -195,13 +197,13 @@ export function buildGenericMetadata({
       type: 'website',
       locale: OG_LOCALE[lang],
       alternateLocale: alternateLocales,
-      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630 }] } : {}),
+      images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      ...(ogImage ? { images: [ogImage] } : {}),
+      images: [ogImage ?? DEFAULT_OG_IMAGE.url],
     },
   };
 }
