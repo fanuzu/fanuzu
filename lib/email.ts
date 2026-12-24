@@ -15,7 +15,8 @@ interface EmailCopy {
   eyebrow: string;
   title: string;
   intro: (artistName: string) => string;
-  rewardLine: (amount: number) => string;
+  rewardLabel: string;
+  rewardNote: string;
   referralLabel: string;
   referralNote: string;
   closingLine: string;
@@ -23,114 +24,134 @@ interface EmailCopy {
   verifyNote: string;
 }
 
+// Rewritten for warmth (doc: the previous copy read "too stiff/corporate for
+// a teenage K-pop fan audience" — eyebrow now reuses each locale's own
+// confirmed brand slogan from rankingSection.subtitle instead of a dry
+// company-description line; title/intro/closing are exclamatory and
+// address the fan directly; "{artist} PLANET" (the same fixed, untranslated
+// brand suffix ArtistPlanetName.tsx uses elsewhere) replaces the abstract,
+// unfamiliar-in-translation "fandom planet" phrase; the reward is framed as
+// a "perk" with its own bold number rather than a bureaucratic "reserved
+// contribution... disbursed upon completing registration" sentence; and
+// verifyNote states the ranking benefit directly instead of hedging with
+// "some events only count...".
 const EMAIL_COPY: Record<Lang, EmailCopy> = {
   ko: {
-    subject: '[FANUZU] 사전등록 이메일을 인증해 주세요',
-    eyebrow: '나의 최애를 우주에서 가장 빛나게 만드는 FANUZU입니다.',
-    title: '이메일 인증을 완료해 주세요',
-    intro: (a) => `${a} 팬덤 행성에 대한 사전등록이 정상적으로 접수되었습니다.`,
-    rewardLine: (n) => `예약된 첫 기여: ${n} POP (FANUZU 정식 오픈 가입 프로세스 완료 후 지급됩니다.)`,
-    referralLabel: '나의 추천 코드',
-    referralNote: '추천 코드를 공유하면 코드를 사용한 친구와 나 모두 100 POP을 받을 수 있어요.',
-    closingLine: 'FANUZU가 시작되는 순간 가장 먼저 알려드리겠습니다.',
+    subject: '[FANUZU] 이메일 인증하고 혜택 받기',
+    eyebrow: '나의 최애를 이 우주에서 가장 빛나게',
+    title: '앞으로 1단계면 완료예요! 🚀',
+    intro: (a) => `${a} PLANET 사전등록 고마워요!`,
+    rewardLabel: '사전등록 혜택',
+    rewardNote: '정식 출시 후 회원가입을 완료하면 받을 수 있어요.',
+    referralLabel: '나의 초대 코드',
+    referralNote: '친구를 초대하면 나도 친구도 100 POP을 받아요!',
+    closingLine: '최애와 함께, 새로운 우주로 🌟 FANUZU 정식 출시를 기대해 주세요!',
     verifyLabel:'이메일 인증하기',
-    verifyNote:'일부 이벤트는 이메일 인증을 완료해야 반영돼요.',
+    verifyNote:'이메일 인증을 완료하면 팬덤 랭킹에 반영돼요.',
   },
   en: {
-    subject: '[FANUZU] Please verify your pre-registration email',
-    eyebrow: 'FANUZU is the action fandom where your actions become contributions for the artist.',
-    title: 'Verify your email',
-    intro: (a) => `Your pre-registration for ${a}'s fandom planet has been received.`,
-    rewardLine: (n) => `Reserved first contribution: ${n} POP (paid out once you complete FANUZU's official launch sign-up)`,
-    referralLabel: 'Your referral code',
-    referralNote: 'Share your code — anyone who uses it, and you, both get 100 POP.',
-    closingLine: "We'll be the first to let you know the moment FANUZU launches.",
+    subject: '[FANUZU] Verify your email and claim your perk',
+    eyebrow: 'Make your bias shine the brightest in this universe.',
+    title: 'One more step to go! 🚀',
+    intro: (a) => `Thanks for pre-registering for ${a} PLANET!`,
+    rewardLabel: 'Pre-registration perk',
+    rewardNote: "You'll receive it once you complete sign-up at official launch.",
+    referralLabel: 'Your invite code',
+    referralNote: 'Invite a friend — you both get 100 POP!',
+    closingLine: "To a new universe, together with your bias 🌟 Can't wait for FANUZU's official launch!",
     verifyLabel:'Verify email',
-    verifyNote:'Some events, like fandom ranking events, only count registrations with a verified email.',
+    verifyNote:"Once verified, it'll count toward the fandom ranking.",
   },
   ja: {
-    subject: '[FANUZU] 事前登録のメール認証をお願いします',
-    eyebrow: '行動がアーティストへの貢献になる、アクションファンダムFANUZUです。',
-    title: 'メール認証を完了してください',
-    intro: (a) => `${a}のファンダム惑星への事前登録を受け付けました。`,
-    rewardLine: (n) => `予約された最初の貢献: ${n} POP（FANUZU正式オープンの会員登録完了後に支給されます）`,
-    referralLabel: '紹介コード',
-    referralNote: '紹介コードを共有すると、使った人とあなたの両方に100 POPが贈られます。',
-    closingLine: 'FANUZUが始まる瞬間、誰よりも早くお知らせします。',
+    subject: '[FANUZU] メール認証して特典をゲット',
+    eyebrow: '推しを、宇宙で一番輝かせよう。',
+    title: 'あと1ステップで完了！🚀',
+    intro: (a) => `${a} PLANETへの事前登録ありがとう！`,
+    rewardLabel: '事前登録特典',
+    rewardNote: '正式リリース後、会員登録を完了すると受け取れます。',
+    referralLabel: 'あなたの招待コード',
+    referralNote: '友達を招待すると、あなたも友達も100 POPゲット！',
+    closingLine: '推しと一緒に、新しい宇宙へ。🌟 FANUZUの正式リリースをお楽しみに！',
     verifyLabel:'メール認証する',
-    verifyNote:'ファンダムランキングなど一部のイベントは、メール認証が完了した登録のみ反映されます。',
+    verifyNote:'メール認証が完了すると、ファンダムランキングに反映されます。',
   },
   es: {
-    subject: '[FANUZU] Verifica tu correo de preinscripción',
-    eyebrow: 'FANUZU es el fandom de acción donde tus acciones se convierten en contribución para el artista.',
-    title: 'Verifica tu correo electrónico',
-    intro: (a) => `Hemos recibido tu preinscripción para el planeta del fandom de ${a}.`,
-    rewardLine: (n) => `Primera contribución reservada: ${n} POP (se paga tras completar el registro del lanzamiento oficial de FANUZU)`,
-    referralLabel: 'Tu código de referido',
-    referralNote: 'Comparte tu código: quien lo use y tú recibirán 100 POP cada uno.',
-    closingLine: 'Serás de los primeros en saberlo en cuanto FANUZU se lance.',
+    subject: '[FANUZU] Verifica tu correo y reclama tu beneficio',
+    eyebrow: 'Haz que tu artista brille más que nadie en este universo.',
+    title: '¡Un paso más y listo! 🚀',
+    intro: (a) => `¡Gracias por preinscribirte en ${a} PLANET!`,
+    rewardLabel: 'Beneficio por preinscripción',
+    rewardNote: 'Lo recibirás al completar tu registro en el lanzamiento oficial.',
+    referralLabel: 'Tu código de invitación',
+    referralNote: '¡Invita a un amigo y ambos reciben 100 POP!',
+    closingLine: 'Hacia un nuevo universo, junto a tu artista 🌟 ¡Prepárate para el lanzamiento oficial de FANUZU!',
     verifyLabel:'Verificar correo',
-    verifyNote:'Algunos eventos, como los de ranking de fandom, solo cuentan registros con correo verificado.',
+    verifyNote:'Al verificar tu correo, contará para el ranking del fandom.',
   },
   zhHans: {
-    subject: '[FANUZU] 请验证你的预注册邮箱',
-    eyebrow: 'FANUZU 是让你的行动化为对艺人贡献的行动粉丝团。',
-    title: '请完成邮箱验证',
-    intro: (a) => `你为${a}粉丝星球提交的预注册已收到。`,
-    rewardLine: (n) => `已预留的首个贡献：${n} POP（将在完成FANUZU正式上线的注册流程后发放）`,
-    referralLabel: '我的推荐码',
-    referralNote: '分享你的推荐码，使用者和你都将获得100 POP。',
-    closingLine: 'FANUZU正式上线的那一刻，我们会第一时间通知你。',
+    subject: '[FANUZU] 验证邮箱，领取权益',
+    eyebrow: '让你的爱豆成为这个宇宙中最闪耀的星！',
+    title: '只差最后一步啦！🚀',
+    intro: (a) => `感谢你预注册${a} PLANET！`,
+    rewardLabel: '预注册福利',
+    rewardNote: '正式上线后完成注册即可领取。',
+    referralLabel: '我的邀请码',
+    referralNote: '邀请好友，你和好友都能获得100 POP！',
+    closingLine: '和爱豆一起，奔赴新的宇宙 🌟 敬请期待FANUZU正式上线！',
     verifyLabel:'验证邮箱',
-    verifyNote:'部分活动（如粉丝团排名赛）仅计入已验证邮箱的注册。',
+    verifyNote:'完成邮箱验证后，将计入粉丝团排名。',
   },
   zhHant: {
-    subject: '[FANUZU] 請完成預先登記的電子郵件驗證',
-    eyebrow: 'FANUZU 是讓你的行動化為對藝人貢獻的行動粉絲團。',
-    title: '請完成電子郵件驗證',
-    intro: (a) => `你為${a}粉絲星球提交的預先註冊已收到。`,
-    rewardLine: (n) => `已預留的首個貢獻：${n} POP（將在完成FANUZU正式上線的註冊流程後發放）`,
-    referralLabel: '我的推薦碼',
-    referralNote: '分享你的推薦碼，使用者和你都將獲得100 POP。',
-    closingLine: 'FANUZU正式上線的那一刻，我們會第一時間通知你。',
+    subject: '[FANUZU] 驗證電子郵件，領取福利',
+    eyebrow: '讓你的偶像成為宇宙中最閃耀的星！',
+    title: '只差最後一步囉！🚀',
+    intro: (a) => `感謝你預先註冊${a} PLANET！`,
+    rewardLabel: '預先註冊福利',
+    rewardNote: '正式上線後完成註冊即可領取。',
+    referralLabel: '我的邀請碼',
+    referralNote: '邀請朋友，你和朋友都能獲得100 POP！',
+    closingLine: '和偶像一起，奔向新的宇宙 🌟 敬請期待FANUZU正式上線！',
     verifyLabel:'驗證電子郵件',
-    verifyNote:'部分活動（例如粉絲團排名活動）僅計入已完成電子郵件驗證的登記。',
+    verifyNote:'完成電子郵件驗證後，將計入粉絲團排名。',
   },
   id: {
-    subject: '[FANUZU] Harap verifikasi email pra-pendaftaranmu',
-    eyebrow: 'FANUZU adalah action fandom tempat aksimu menjadi kontribusi untuk sang artis.',
-    title: 'Selesaikan verifikasi emailmu',
-    intro: (a) => `Pra-pendaftaranmu untuk planet fandom ${a} telah kami terima.`,
-    rewardLine: (n) => `Kontribusi pertama yang disiapkan: ${n} POP (diberikan setelah kamu menyelesaikan pendaftaran peluncuran resmi FANUZU)`,
+    subject: '[FANUZU] Verifikasi email dan klaim keuntunganmu',
+    eyebrow: 'Buat biasmu bersinar paling terang di alam semesta ini.',
+    title: 'Tinggal 1 langkah lagi! 🚀',
+    intro: (a) => `Makasih udah pre-registrasi ${a} PLANET!`,
+    rewardLabel: 'Keuntungan pre-registrasi',
+    rewardNote: 'Akan kamu dapatkan setelah menyelesaikan pendaftaran saat peluncuran resmi.',
     referralLabel: 'Kode undanganmu',
-    referralNote: 'Bagikan kodemu — siapa pun yang memakainya, dan kamu, sama-sama dapat 100 POP.',
-    closingLine: 'Kami akan jadi yang pertama memberitahumu begitu FANUZU resmi diluncurkan.',
+    referralNote: 'Undang temanmu — kalian berdua dapat 100 POP!',
+    closingLine: 'Menuju alam semesta baru, bersama biasmu 🌟 Nantikan peluncuran resmi FANUZU!',
     verifyLabel:'Verifikasi email',
-    verifyNote:'Beberapa event, seperti ranking fandom, hanya menghitung pendaftaran dengan email terverifikasi.',
+    verifyNote:'Setelah email terverifikasi, ini akan dihitung untuk ranking fandom.',
   },
   fil: {
-    subject: '[FANUZU] I-verify ang iyong pre-registration email',
-    eyebrow: 'Ang FANUZU ay ang action fandom kung saan ang mga kilos mo ay nagiging kontribusyon para sa artist.',
-    title: 'Kumpletuhin ang email verification',
-    intro: (a) => `Natanggap na ang pre-registration mo para sa planeta ng fandom ng ${a}.`,
-    rewardLine: (n) => `Nakalaang unang kontribusyon: ${n} POP (ibibigay pagkatapos mong kumpletuhin ang opisyal na launch sign-up ng FANUZU)`,
+    subject: '[FANUZU] I-verify ang email mo at i-claim ang perk mo',
+    eyebrow: 'Gawing pinakamaliwanag ang bias mo sa buong sansinukob na ito.',
+    title: 'Isang hakbang na lang! 🚀',
+    intro: (a) => `Salamat sa pag-pre-register sa ${a} PLANET!`,
+    rewardLabel: 'Pre-registration perk',
+    rewardNote: 'Makukuha mo ito pagkatapos mong kumpletuhin ang sign-up sa opisyal na launch.',
     referralLabel: 'Invite code mo',
-    referralNote: 'Ibahagi ang code mo — ang sinumang gumamit nito, at ikaw, ay parehong makakakuha ng 100 POP.',
-    closingLine: 'Kami ang unang magsasabi sa iyo sa sandaling ilunsad ang FANUZU.',
+    referralNote: 'Mag-imbita ng kaibigan — pareho kayong makakakuha ng 100 POP!',
+    closingLine: 'Patungo sa bagong sansinukob, kasama ang bias mo 🌟 Abangan ang opisyal na launch ng FANUZU!',
     verifyLabel:'I-verify ang email',
-    verifyNote:'May mga event, tulad ng fandom ranking, na binibilang lang ang rehistrong may verified na email.',
+    verifyNote:'Kapag na-verify na ang email mo, mabibilang ito sa fandom ranking.',
   },
   th: {
-    subject: '[FANUZU] โปรดยืนยันอีเมลการลงทะเบียนล่วงหน้าของคุณ',
-    eyebrow: 'FANUZU คือ action fandom ที่การกระทำของคุณกลายเป็นการสนับสนุนศิลปิน',
-    title: 'โปรดยืนยันอีเมลของคุณ',
-    intro: (a) => `เราได้รับการลงทะเบียนล่วงหน้าของคุณสำหรับดาวเคราะห์แฟนด้อมของ ${a} แล้ว`,
-    rewardLine: (n) => `การสนับสนุนแรกที่จองไว้: ${n} POP (มอบให้หลังจากคุณลงทะเบียนเปิดตัวอย่างเป็นทางการของ FANUZU เสร็จสมบูรณ์)`,
+    subject: '[FANUZU] ยืนยันอีเมลรับสิทธิพิเศษ',
+    eyebrow: 'ทำให้ไบอัสของคุณเปล่งประกายที่สุดในจักรวาลนี้',
+    title: 'อีกแค่ขั้นตอนเดียวก็เสร็จแล้ว! 🚀',
+    intro: (a) => `ขอบคุณที่ลงทะเบียนล่วงหน้ากับ ${a} PLANET!`,
+    rewardLabel: 'สิทธิพิเศษจากการลงทะเบียนล่วงหน้า',
+    rewardNote: 'จะได้รับหลังจากลงทะเบียนสมาชิกเสร็จสมบูรณ์ตอนเปิดตัวอย่างเป็นทางการ',
     referralLabel: 'รหัสเชิญของคุณ',
-    referralNote: 'แชร์รหัสของคุณ — ใครก็ตามที่ใช้มัน รวมถึงคุณ จะได้รับ 100 POP ทั้งคู่',
-    closingLine: 'เราจะเป็นคนแรกที่แจ้งให้คุณทราบทันทีที่ FANUZU เปิดตัว',
+    referralNote: 'เชิญเพื่อน แล้วทั้งคุณและเพื่อนจะได้รับ 100 POP!',
+    closingLine: 'ไปด้วยกันกับไบอัสของคุณ สู่จักรวาลใหม่ 🌟 รอติดตามการเปิดตัวอย่างเป็นทางการของ FANUZU!',
     verifyLabel:'ยืนยันอีเมล',
-    verifyNote:'บางอีเวนต์ เช่น การจัดอันดับแฟนด้อม จะนับเฉพาะการลงทะเบียนที่ยืนยันอีเมลแล้วเท่านั้น',
+    verifyNote:'เมื่อยืนยันอีเมลแล้ว จะถูกนับรวมในการจัดอันดับแฟนด้อม',
   },
 };
 
@@ -166,8 +187,10 @@ function renderHtml(copy: EmailCopy, params: PreregEmailParams): string {
           <a href="${escapeHtml(params.verifyUrl)}" style="display:inline-block;background:#6541C9;color:#ffffff;font-weight:700;font-size:16px;padding:16px 28px;border-radius:999px;text-decoration:none;">${copy.verifyLabel}</a>
           <p style="font-size:13px;line-height:1.6;color:#40384d;margin:10px 0 0;">${copy.verifyNote}</p>
         </div>
-        <div style="background:#f6f3ff;border-radius:12px;padding:16px 20px;margin:0 0 20px;">
-          <p style="font-size:13px;line-height:1.6;margin:0;color:#1a1030;">${copy.rewardLine(params.rewardAmount)}</p>
+        <div style="background:#f6f3ff;border-radius:12px;padding:18px 20px;margin:0 0 20px;text-align:center;">
+          <p style="font-size:12px;font-weight:700;color:#6541C9;letter-spacing:.04em;margin:0 0 6px;">${copy.rewardLabel}</p>
+          <p style="font-size:30px;font-weight:800;color:#1a1030;margin:0 0 6px;">${params.rewardAmount} POP</p>
+          <p style="font-size:12.5px;line-height:1.5;color:#6b6478;margin:0;">${copy.rewardNote}</p>
         </div>
         <p style="font-size:12px;color:#6b6478;margin:0 0 4px;">${copy.referralLabel}</p>
         <p style="font-size:16px;font-weight:700;letter-spacing:.02em;margin:0 0 12px;">${referralCode}</p>
@@ -207,7 +230,7 @@ export async function sendPreregConfirmationEmail(params: PreregEmailParams): Pr
       to: params.to,
       subject: copy.subject,
       html: renderHtml(copy, params),
-      text: [copy.title, copy.intro(params.artistName), copy.verifyLabel, params.verifyUrl, copy.verifyNote, copy.rewardLine(params.rewardAmount), `${copy.referralLabel}: ${params.referralCode}`, copy.referralNote, copy.closingLine, T[params.lang].footer.company, T[params.lang].footer.contact].join('\n\n'),
+      text: [copy.title, copy.intro(params.artistName), copy.verifyLabel, params.verifyUrl, copy.verifyNote, `${copy.rewardLabel}: ${params.rewardAmount} POP — ${copy.rewardNote}`, `${copy.referralLabel}: ${params.referralCode}`, copy.referralNote, copy.closingLine, T[params.lang].footer.company, T[params.lang].footer.contact].join('\n\n'),
     }),
   });
 
