@@ -14,7 +14,7 @@ export const runtime = 'nodejs';
 // endpoint exists for everything else (a manual nudge, or re-submitting
 // after an unrelated content edit).
 export async function POST(request: Request) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 // for a fraudulent/test row an admin wants out of ranking-event counts
 // without losing the registration itself (see lib/prereg.ts).
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }
@@ -48,7 +48,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 // relationships/ledger entries. See lib/prereg.ts's deleteRegistration for
 // exactly what gets cleaned up alongside the row itself.
 export async function DELETE(request: Request, { params }: { params: { id: string } }) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

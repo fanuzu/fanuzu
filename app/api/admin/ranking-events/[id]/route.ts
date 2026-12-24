@@ -23,7 +23,7 @@ function parseRewardInt(value: unknown): number | undefined {
 // action (see ./finalize/route.ts) since it also writes a frozen snapshot —
 // this route can never set status to 'finalized'.
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

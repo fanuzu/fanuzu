@@ -15,7 +15,7 @@ function csvCell(value: unknown): string {
 // Distinct from /api/admin/export (raw registration rows): this is the
 // frozen, ranked, award-amount-attached result, not the underlying data.
 export async function GET(request: Request, { params }: { params: { id: string } }) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

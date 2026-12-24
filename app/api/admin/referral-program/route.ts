@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 // UTM/link-click traffic view in /api/admin/analytics. Search params mirror
 // section 14's filter list: email/code substring, referral yes/no, date range.
 export async function GET(request: Request) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

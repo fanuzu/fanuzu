@@ -31,7 +31,7 @@ const COLUMNS: (keyof FandomExportRow)[] = [
 ];
 
 export async function GET(request: Request) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

@@ -6,7 +6,7 @@ import { parseAdminDateAsKst } from '@/lib/kst';
 export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }
@@ -29,7 +29,7 @@ function parseRewardInt(value: unknown): number {
 }
 
 export async function POST(request: Request) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

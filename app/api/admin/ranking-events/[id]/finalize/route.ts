@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 // lib/ranking-events.ts's finalizeRankingEvent for exactly what gets
 // snapshotted.
 export async function POST(request: Request, { params }: { params: { id: string } }) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

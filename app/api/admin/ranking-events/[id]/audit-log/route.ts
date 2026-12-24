@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 // override of an event's locked core terms (see updateRankingEvent's
 // overrideReason) — read-only, nothing here is ever edited.
 export async function GET(request: Request, { params }: { params: { id: string } }) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

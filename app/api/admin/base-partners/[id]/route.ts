@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 // "normal registration, no error" forever, and its historical counts must
 // stay intact).
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

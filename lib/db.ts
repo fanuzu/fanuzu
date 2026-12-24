@@ -388,6 +388,18 @@ const SCHEMA_SQL = `
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
   CREATE INDEX IF NOT EXISTS idx_ranking_event_audit_log_event ON ranking_event_audit_log (ranking_event_id);
+
+  -- Brute-force lockout for the shared ADMIN_PASSWORD (see
+  -- lib/admin-auth.ts's checkAdminAuth) — there was previously no limit at
+  -- all on failed attempts. One row per client IP; fail_count resets to 0
+  -- on any correct password, and crossing MAX_ATTEMPTS sets locked_until
+  -- instead of growing forever.
+  CREATE TABLE IF NOT EXISTS admin_login_attempts (
+    ip TEXT PRIMARY KEY,
+    fail_count INTEGER NOT NULL DEFAULT 0,
+    locked_until TIMESTAMPTZ,
+    last_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
 `;
 
 // Cached across hot-reloads/invocations within the same process so we don't

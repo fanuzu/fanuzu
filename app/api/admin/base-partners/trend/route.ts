@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 // fandom/code is easily the heaviest query here and most admin visits never
 // need it.
 export async function GET(request: Request) {
-  const auth = checkAdminAuth(request);
+  const auth = await checkAdminAuth(request);
   if (auth === 'not_configured') {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }
