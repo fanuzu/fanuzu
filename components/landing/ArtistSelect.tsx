@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useLang } from '@/components/providers/LangProvider';
 import { POPULAR_ARTISTS } from '@/lib/artists';
 import ArtistRanking from './ArtistRanking';
+import ArtistPlanetName from './ArtistPlanetName';
 
 const pillStyle: React.CSSProperties = {
   background: 'linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))',
@@ -85,7 +86,7 @@ export default function ArtistSelect({
             className="artist-pill"
             style={{ ...pillStyle, animation: `fadeUp .4s ease-out ${Math.min(i, 12) * 0.03}s both` }}
           >
-            {artist}
+            <ArtistPlanetName artist={artist} />
           </button>
         ))}
         <button

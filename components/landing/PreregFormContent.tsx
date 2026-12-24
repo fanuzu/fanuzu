@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useLang } from '@/components/providers/LangProvider';
 import ArtistSelect from './ArtistSelect';
+import ArtistPlanetName from './ArtistPlanetName';
 import FandomProgress from './FandomProgress';
 import { readAttribution, markRegisteredOnThisDevice, type Attribution } from './attribution';
 
@@ -367,8 +368,8 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
                   padding: '13px 16px',
                 }}
               >
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, color: '#F5F3FF' }}>
-                  {artistName}
+                <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', minWidth: 0, gap: 8, fontSize: 15, fontWeight: 700, color: '#F5F3FF' }}>
+                  <ArtistPlanetName artist={artistName} />
                   {officialArtist && (
                     <span
                       style={{

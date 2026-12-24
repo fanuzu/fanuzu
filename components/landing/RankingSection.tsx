@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useLang } from '@/components/providers/LangProvider';
 import { usePreregModal } from '@/components/providers/PreregModalProvider';
+import ArtistPlanetName from './ArtistPlanetName';
 
 interface RankingRow {
   artist: string;
@@ -153,7 +154,7 @@ export default function RankingSection() {
   const filtered =
     rankingVisible && ranking
       ? normalizedQuery
-        ? ranking.filter((r) => r.artist.toLowerCase().includes(normalizedQuery))
+        ? ranking.filter((r) => `${r.artist} PLANET`.toLowerCase().includes(normalizedQuery))
         : ranking.slice(0, TOP_SHOWN)
       : [];
   const maxCount = ranking?.[0]?.count || 1;
@@ -374,16 +375,15 @@ export default function RankingSection() {
                       </div>
                       <div
                         style={{
-                          width: 120,
+                          width: 'clamp(100px, 35%, 168px)',
                           flex: '0 0 auto',
+                          minWidth: 0,
                           fontSize: 13.5,
                           fontWeight: 700,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
+                          overflowWrap: 'anywhere',
                         }}
                       >
-                        {row.artist}
+                        <ArtistPlanetName artist={row.artist} />
                       </div>
                       <div style={{ flex: 1, background: 'rgba(255,255,255,.06)', borderRadius: 6, overflow: 'hidden', height: 20 }}>
                         <div

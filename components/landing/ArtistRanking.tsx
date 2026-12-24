@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLang } from '@/components/providers/LangProvider';
+import ArtistPlanetName from './ArtistPlanetName';
 
 interface RankingRow {
   artist: string;
@@ -48,7 +49,7 @@ export default function ArtistRanking() {
             }}
           >
             <span style={{ fontSize: 13, fontWeight: 800, color: RANK_ACCENTS[i] ?? '#F5F3FF' }}>#{i + 1}</span>
-            <span style={{ fontSize: 13.5, fontWeight: 700, color: '#F5F3FF' }}>{row.artist}</span>
+            <span style={{ fontSize: 13.5, fontWeight: 700, color: '#F5F3FF' }}><ArtistPlanetName artist={row.artist} /></span>
             <span style={{ fontSize: 12, color: '#B8AFC4' }}>{row.count.toLocaleString()}</span>
           </div>
         ))}
