@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { ensureSchema, getPool } from './db';
 import { LANGS, type Lang } from './i18n';
-import { sendPreregConfirmationEmail } from './email';
+import { sendPreregConfirmationEmail, sendReferralNotificationEmail } from './email';
 import { storedPreregLang } from './prereg-localization';
 import { normalizeArtistSlug } from './artists';
 import { getArtistBySlug } from './artist-registry';
@@ -207,11 +207,11 @@ export async function submitPreregistration(
   // inactive base code is deliberately treated as if no code were entered
   // at all: a fandom base account that gets deactivated shouldn't suddenly
   // start throwing errors for anyone who still has the old link saved.
-  let referrer: { id: number; email: string } | null = null;
+  let referrer: { id: number; email: string; language: string | null; artistName: string } | null = null;
   let basePartnerId: number | null = null;
   if (referralCodeInput) {
-    const { rows } = await pool.query<{ id: number; email: string }>(
-      'SELECT id, email FROM preregistrations WHERE referral_code = $1',
+    const { rows } = await pool.query<{ id: number; email: string; language: string | null; artist_name_input: string }>(
+      'SELECT id, email, language, artist_name_input FROM preregistrations WHERE referral_code = $1',
       [referralCodeInput.toUpperCase()]
     );
     const row = rows[0];
@@ -219,7 +219,7 @@ export async function submitPreregistration(
       if (row.email.toLowerCase() === emailNormalized) {
         return fail('self_referral_not_allowed', 'You cannot use your own referral code.');
       }
-      referrer = row;
+      referrer = { id: row.id, email: row.email, language: row.language, artistName: row.artist_name_input };
     } else {
       const basePartner = await findBasePartnerByCode(referralCodeInput);
       if (!basePartner) {
@@ -376,6 +376,22 @@ export async function submitPreregistration(
     });
   } catch (err) {
     console.error('sendPreregConfirmationEmail failed:', err);
+  }
+
+  // Same timing as the REFERRER_REWARD ledger entry/referrals row above —
+  // not gated on this new fan verifying their email, since the reward
+  // itself isn't either (see the comment on that INSERT). In the
+  // referrer's own language, not the new fan's.
+  if (referrer) {
+    try {
+      await sendReferralNotificationEmail({
+        to: referrer.email,
+        lang: resolveLang(referrer.language ?? ''),
+        artistName: referrer.artistName,
+      });
+    } catch (err) {
+      console.error('sendReferralNotificationEmail failed:', err);
+    }
   }
 
   return {

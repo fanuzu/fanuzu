@@ -22,6 +22,14 @@ interface EmailCopy {
   closingLine: string;
   verifyLabel: string;
   verifyNote: string;
+  // Referral notification (sendReferralNotificationEmail below) — sent to
+  // the REFERRER, not the person who just signed up, so {artist} here is
+  // the referrer's own registered artist (for "{artist} PLANET" branding
+  // continuity), never the new fan's.
+  referralNotifySubject: string;
+  referralNotifyTitle: string;
+  referralNotifyBody: (artistName: string) => string;
+  referralNotifyRewardNote: string;
 }
 
 // Rewritten for warmth (doc: the previous copy read "too stiff/corporate for
@@ -48,6 +56,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: '최애와 함께, 새로운 우주로 🌟 FANUZU 정식 출시를 기대해 주세요!',
     verifyLabel:'이메일 인증하기',
     verifyNote:'이메일 인증을 완료하면 팬덤 랭킹에 반영돼요.',
+    referralNotifySubject: '[FANUZU] 친구가 초대 코드로 가입했어요! 🎉',
+    referralNotifyTitle: '친구가 합류했어요! 🎉',
+    referralNotifyBody: (a) => `회원님의 초대 코드로 ${a} PLANET에 새로운 시민이 생겼어요!`,
+    referralNotifyRewardNote: '추천 보상 100 POP이 적립됐어요. 정식 출시 후 가입 완료 시 지급돼요.',
   },
   en: {
     subject: '[FANUZU] Verify your email and claim your perk',
@@ -61,6 +73,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: "To a new universe, together with your bias 🌟 Can't wait for FANUZU's official launch!",
     verifyLabel:'Verify email',
     verifyNote:"Once verified, it'll count toward the fandom ranking.",
+    referralNotifySubject: '[FANUZU] A friend just joined with your invite code! 🎉',
+    referralNotifyTitle: 'Your friend just joined! 🎉',
+    referralNotifyBody: (a) => `Someone just joined ${a} PLANET using your invite code!`,
+    referralNotifyRewardNote: "100 POP has been credited for your referral — you'll receive it once sign-up is complete at official launch.",
   },
   ja: {
     subject: '[FANUZU] メール認証して特典をゲット',
@@ -74,6 +90,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: '推しと一緒に、新しい宇宙へ。🌟 FANUZUの正式リリースをお楽しみに！',
     verifyLabel:'メール認証する',
     verifyNote:'メール認証が完了すると、ファンダムランキングに反映されます。',
+    referralNotifySubject: '[FANUZU] 友達が招待コードで登録しました！🎉',
+    referralNotifyTitle: '友達が参加しました！🎉',
+    referralNotifyBody: (a) => `あなたの招待コードで${a} PLANETに新しい仲間が増えました！`,
+    referralNotifyRewardNote: '紹介報酬100 POPが加算されました。正式リリース後、会員登録を完了すると受け取れます。',
   },
   es: {
     subject: '[FANUZU] Verifica tu correo y reclama tu beneficio',
@@ -87,6 +107,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: 'Hacia un nuevo universo, junto a tu artista 🌟 ¡Prepárate para el lanzamiento oficial de FANUZU!',
     verifyLabel:'Verificar correo',
     verifyNote:'Al verificar tu correo, contará para el ranking del fandom.',
+    referralNotifySubject: '[FANUZU] ¡Un amigo se unió con tu código de invitación! 🎉',
+    referralNotifyTitle: '¡Tu amigo se unió! 🎉',
+    referralNotifyBody: (a) => `¡Alguien se unió a ${a} PLANET usando tu código de invitación!`,
+    referralNotifyRewardNote: 'Se acreditaron 100 POP por tu referido. Lo recibirás al completar tu registro en el lanzamiento oficial.',
   },
   zhHans: {
     subject: '[FANUZU] 验证邮箱，领取权益',
@@ -100,6 +124,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: '和爱豆一起，奔赴新的宇宙 🌟 敬请期待FANUZU正式上线！',
     verifyLabel:'验证邮箱',
     verifyNote:'完成邮箱验证后，将计入粉丝团排名。',
+    referralNotifySubject: '[FANUZU] 好友通过你的邀请码加入了！🎉',
+    referralNotifyTitle: '好友加入啦！🎉',
+    referralNotifyBody: (a) => `有人通过你的邀请码加入了${a} PLANET！`,
+    referralNotifyRewardNote: '推荐奖励100 POP已入账，正式上线后完成注册即可领取。',
   },
   zhHant: {
     subject: '[FANUZU] 驗證電子郵件，領取福利',
@@ -113,6 +141,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: '和偶像一起，奔向新的宇宙 🌟 敬請期待FANUZU正式上線！',
     verifyLabel:'驗證電子郵件',
     verifyNote:'完成電子郵件驗證後，將計入粉絲團排名。',
+    referralNotifySubject: '[FANUZU] 朋友透過你的邀請碼加入了！🎉',
+    referralNotifyTitle: '朋友加入囉！🎉',
+    referralNotifyBody: (a) => `有人透過你的邀請碼加入了${a} PLANET！`,
+    referralNotifyRewardNote: '推薦獎勵100 POP已入帳，正式上線後完成註冊即可領取。',
   },
   id: {
     subject: '[FANUZU] Verifikasi email dan klaim keuntunganmu',
@@ -126,6 +158,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: 'Menuju alam semesta baru, bersama biasmu 🌟 Nantikan peluncuran resmi FANUZU!',
     verifyLabel:'Verifikasi email',
     verifyNote:'Setelah email terverifikasi, ini akan dihitung untuk ranking fandom.',
+    referralNotifySubject: '[FANUZU] Temanmu baru saja bergabung pakai kode undanganmu! 🎉',
+    referralNotifyTitle: 'Temanmu baru saja bergabung! 🎉',
+    referralNotifyBody: (a) => `Seseorang baru saja bergabung ke ${a} PLANET pakai kode undanganmu!`,
+    referralNotifyRewardNote: '100 POP referral sudah dikreditkan. Akan kamu dapatkan setelah menyelesaikan pendaftaran saat peluncuran resmi.',
   },
   fil: {
     subject: '[FANUZU] I-verify ang email mo at i-claim ang perk mo',
@@ -139,6 +175,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: 'Patungo sa bagong sansinukob, kasama ang bias mo 🌟 Abangan ang opisyal na launch ng FANUZU!',
     verifyLabel:'I-verify ang email',
     verifyNote:'Kapag na-verify na ang email mo, mabibilang ito sa fandom ranking.',
+    referralNotifySubject: '[FANUZU] May kaibigan kang sumali gamit ang invite code mo! 🎉',
+    referralNotifyTitle: 'May kaibigan kang sumali! 🎉',
+    referralNotifyBody: (a) => `May sumali sa ${a} PLANET gamit ang invite code mo!`,
+    referralNotifyRewardNote: 'Na-credit na ang 100 POP na referral reward mo. Makukuha mo ito pagkatapos mong kumpletuhin ang sign-up sa opisyal na launch.',
   },
   th: {
     subject: '[FANUZU] ยืนยันอีเมลรับสิทธิพิเศษ',
@@ -152,6 +192,10 @@ const EMAIL_COPY: Record<Lang, EmailCopy> = {
     closingLine: 'ไปด้วยกันกับไบอัสของคุณ สู่จักรวาลใหม่ 🌟 รอติดตามการเปิดตัวอย่างเป็นทางการของ FANUZU!',
     verifyLabel:'ยืนยันอีเมล',
     verifyNote:'เมื่อยืนยันอีเมลแล้ว จะถูกนับรวมในการจัดอันดับแฟนด้อม',
+    referralNotifySubject: '[FANUZU] เพื่อนของคุณเพิ่งเข้าร่วมด้วยรหัสเชิญของคุณ! 🎉',
+    referralNotifyTitle: 'เพื่อนของคุณเข้าร่วมแล้ว! 🎉',
+    referralNotifyBody: (a) => `มีคนเข้าร่วม ${a} PLANET ด้วยรหัสเชิญของคุณ!`,
+    referralNotifyRewardNote: 'ได้รับ 100 POP จากการแนะนำแล้ว จะได้รับหลังจากลงทะเบียนสมาชิกเสร็จสมบูรณ์ตอนเปิดตัวอย่างเป็นทางการ',
   },
 };
 
@@ -231,6 +275,82 @@ export async function sendPreregConfirmationEmail(params: PreregEmailParams): Pr
       subject: copy.subject,
       html: renderHtml(copy, params),
       text: [copy.title, copy.intro(params.artistName), copy.verifyLabel, params.verifyUrl, copy.verifyNote, `${copy.rewardLabel}: ${params.rewardAmount} POP — ${copy.rewardNote}`, `${copy.referralLabel}: ${params.referralCode}`, copy.referralNote, copy.closingLine, T[params.lang].footer.company, T[params.lang].footer.contact].join('\n\n'),
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Resend request failed (${res.status})`);
+  }
+}
+
+interface ReferralNotifyParams {
+  to: string;
+  lang: Lang;
+  // The REFERRER's own registered artist — this email is about someone
+  // joining their invite code, not about the new fan's choice.
+  artistName: string;
+}
+
+// Same chrome (header/footer, trust-signal lines) as renderHtml, but no
+// verify button or reward-amount card — this fan is already verified-or-not
+// independent of this notification; it's purely "someone used your code."
+function renderReferralNotifyHtml(copy: EmailCopy, params: ReferralNotifyParams): string {
+  const footer = T[params.lang].footer;
+  const artistName = escapeHtml(params.artistName);
+
+  return `
+    <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;background:#ffffff;">
+      <div style="background:#C5A0F4;background:linear-gradient(135deg,#FF7DDD,#9675F5);padding:20px 24px;border-radius:16px 16px 0 0;">
+        <span style="font-size:15px;font-weight:800;letter-spacing:.04em;color:#080914;">FANUZU</span>
+      </div>
+      <div style="border:1px solid #ECE7F5;border-top:none;border-radius:0 0 16px 16px;padding:28px 24px 24px;color:#1a1030;">
+        <p style="font-size:12.5px;line-height:1.6;color:#8A7FA0;margin:0 0 18px;">${copy.eyebrow}</p>
+        <h1 style="font-size:20px;margin:0 0 16px;">${copy.referralNotifyTitle}</h1>
+        <p style="font-size:14px;line-height:1.6;color:#40384d;margin:0 0 20px;">${copy.referralNotifyBody(artistName)}</p>
+        <div style="background:#f6f3ff;border-radius:12px;padding:18px 20px;margin:0 0 20px;text-align:center;">
+          <p style="font-size:30px;font-weight:800;color:#1a1030;margin:0 0 6px;">+100 POP</p>
+          <p style="font-size:12.5px;line-height:1.5;color:#6b6478;margin:0;">${copy.referralNotifyRewardNote}</p>
+        </div>
+        <p style="font-size:13.5px;line-height:1.6;color:#1a1030;margin:0;">${copy.closingLine}</p>
+      </div>
+      <div style="padding:20px 24px 0;">
+        <p style="font-size:11px;line-height:1.6;color:#9089A0;margin:0 0 3px;">${escapeHtml(footer.company)}</p>
+        <p style="font-size:11px;line-height:1.6;color:#9089A0;margin:0 0 3px;">${escapeHtml(footer.address)}</p>
+        <p style="font-size:11px;line-height:1.6;color:#9089A0;margin:0 0 10px;">${escapeHtml(footer.contact)}</p>
+        <p style="font-size:10.5px;color:#B8B0C8;margin:0 0 20px;">${escapeHtml(footer.copyright)}</p>
+      </div>
+    </div>
+  `.trim();
+}
+
+/**
+ * Sent to the REFERRER right after a new fan registers with their code
+ * (lib/prereg.ts, same point the REFERRER_REWARD ledger entry and
+ * referrals row are already created — not gated on the new fan's email
+ * verification, since the reward itself isn't either). Fire-and-log, same
+ * as sendPreregConfirmationEmail: a failed send here never turns a
+ * successful registration into an error response for the new fan.
+ */
+export async function sendReferralNotificationEmail(params: ReferralNotifyParams): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!apiKey || !from) {
+    throw new Error('RESEND_API_KEY or EMAIL_FROM is not set.');
+  }
+
+  const copy = EMAIL_COPY[params.lang] || EMAIL_COPY.en;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: params.to,
+      subject: copy.referralNotifySubject,
+      html: renderReferralNotifyHtml(copy, params),
+      text: [copy.referralNotifyTitle, copy.referralNotifyBody(params.artistName), `+100 POP: ${copy.referralNotifyRewardNote}`, copy.closingLine, T[params.lang].footer.company, T[params.lang].footer.contact].join('\n\n'),
     }),
   });
 
