@@ -3,6 +3,9 @@
 // module, no 'use client' needed — every export here only ever touches
 // browser storage, so it's inert during SSR and only does anything once a
 // client component calls it inside an effect.
+import { localePath } from '@/lib/locale';
+import type { Lang } from '@/lib/i18n';
+
 export const ATTRIBUTION_KEY = 'fanuzu_attribution';
 const VISIT_TRACKED_KEY = 'fanuzu_visit_tracked';
 const AUTO_OPENED_KEY = 'fanuzu_prereg_auto_opened';
@@ -175,12 +178,31 @@ export function getMyReferralCode(): string | null {
 // build — pulled out here so a second "invite friends" surface (the
 // ranking section's locked-state button) can build an identical,
 // correctly-attributed link without duplicating this logic.
-export function buildReferralShareUrl(code: string, artistName?: string): URL {
-  const shareUrl = new URL(window.location.origin);
+export function buildReferralShareUrl(code: string, artistName?: string, lang?: Lang): URL {
+  const shareUrl = new URL(lang ? localePath(lang) : '/', window.location.origin);
   shareUrl.searchParams.set('ref', code);
   if (artistName) shareUrl.searchParams.set('artist', artistName);
   shareUrl.searchParams.set('utm_source', 'referral');
   shareUrl.searchParams.set('utm_medium', 'share');
   shareUrl.searchParams.set('utm_campaign', 'invite_code');
   return shareUrl;
+}
+
+export interface FandomInvitationDetails {
+  artist: string;
+  code: string;
+}
+
+// Code possession is not authentication. Only the public fandom association
+// is used to reopen a shareable invitation; no account data is requested.
+export async function lookupFandomInvitation(code: string): Promise<FandomInvitationDetails | null> {
+  const normalized = code.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6,12}$/.test(normalized)) return null;
+  const res = await fetch(`/api/prereg/invitation?ref=${encodeURIComponent(normalized)}`, { cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('Invitation unavailable');
+  const data = await res.json();
+  return data.valid === true && typeof data.artist === 'string' && data.artist.trim() && data.code === normalized
+    ? { artist: data.artist, code: normalized }
+    : null;
 }
