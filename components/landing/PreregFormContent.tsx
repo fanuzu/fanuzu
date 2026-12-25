@@ -71,6 +71,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
   // registered sees where their fandom currently stands in the ranking event
   // (null when no ranking event is configured, or their artist isn't on it).
   const [myRank, setMyRank] = useState<number | null>(null);
+  const [rankingEventActive, setRankingEventActive] = useState(false);
 
   // Prefill from whatever AttributionTracker captured on landing (invite
   // link's ref code, and/or the artist it named) — a fan who clicked a
@@ -105,21 +106,24 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
     };
   }, [artistName]);
 
-  const rewardHintText = referralCode.trim() ? tr.prereg.rewardRef : tr.prereg.rewardNoRef;
-  const rewardTextColor = referralCode.trim() ? '#FF7DDD' : '#B8AFC4';
 
   const isSubmitting = formStatus === 'submitting';
   const isError = formStatus === 'error';
   const showForm = formStatus !== 'success';
   const showSuccess = formStatus === 'success';
 
+  // Check the event before showing the email-to-ranking explanation, so
+  // the form never promises ad ranking participation outside an active event.
   useEffect(() => {
-    if (!showSuccess || !artistName) return;
+    setRankingEventActive(false);
+    if (step !== 'form' || !artistName) return;
     let cancelled = false;
     fetch('/api/prereg/ranking')
       .then((res) => res.json())
       .then((data) => {
-        if (cancelled || !data.enabled || !Array.isArray(data.ranking)) return;
+        if (cancelled) return;
+        setRankingEventActive(data.enabled === true && data.eventState === 'active');
+        if (!showSuccess || !data.enabled || !Array.isArray(data.ranking)) return;
         const idx = data.ranking.findIndex((r: { artist: string }) => r.artist.toLowerCase() === artistName.toLowerCase());
         if (idx >= 0) setMyRank(idx + 1);
       })
@@ -128,7 +132,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showSuccess, artistName]);
+  }, [step, showSuccess, artistName]);
 
   function errorMessageFor(code: unknown): string {
     switch (code) {
@@ -252,7 +256,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
     window.open(intentUrl.toString(), '_blank', 'noopener,noreferrer');
   }
 
-  const resultTitle = result ? (result.hasRef ? tr.prereg.resultTitleRef : tr.prereg.resultTitleNoRef) : '';
+  const resultTitle = result ? (result.hasRef ? tr.prereg.resultTitleRef : tr.prereg.resultTitleNoRef).replace('{artist}', () => artistName) : '';
   const resultBody = result ? (result.hasRef ? tr.prereg.resultBodyRef : tr.prereg.resultBodyNoRef) : '';
   // Policy: every valid pre-registration earns the PRE-REG BADGE (no more
   // ORIGIN 100 scarcity/order-based title) — so the badge row is universal,
@@ -307,34 +311,13 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
           <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#FF7DDD', flex: '0 0 auto' }} />
           {tr.prereg.statusBadge}
         </div>
-        <h2 id={headingId} className="headline-font" style={{ fontSize: 'clamp(28px,4vw,38px)', lineHeight: 1.3, fontWeight: 700, margin: '0 0 18px', color: '#F5F3FF' }}>
-          {tr.prereg.t1}
-          <br />
-          {tr.prereg.t2}
+        <h2 id={headingId} className="headline-font" style={{ fontSize: 'clamp(26px,4vw,38px)', lineHeight: 1.3, fontWeight: 700, margin: '0 0 12px', color: '#F5F3FF', overflowWrap: 'anywhere' }}>
+          {showSuccess ? resultTitle : tr.prereg.formTitle.replace('{artist}', () => artistName)}
         </h2>
-        <p style={{ fontSize: 15, lineHeight: 1.7, color: '#B8AFC4', margin: 0 }}>{tr.prereg.d1}</p>
+        {showForm && <p style={{ fontSize: 15, lineHeight: 1.7, color: '#B8AFC4', margin: 0 }}>{tr.prereg.d1}</p>}
       </div>
 
-      <div
-        style={{
-          maxWidth: 560,
-          margin: '32px auto 0',
-          background: 'linear-gradient(160deg,rgba(255,125,221,.08),rgba(150,117,245,.03))',
-          border: '1px solid rgba(255,125,221,.18)',
-          borderRadius: 18,
-          padding: '22px 26px',
-        }}
-      >
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', color: '#9675F5', marginBottom: 14 }}>{tr.prereg.benefitsLabel}</div>
-        {tr.prereg.benefits.map((b, i) => (
-          <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: i < tr.prereg.benefits.length - 1 ? 10 : 0 }}>
-            <span style={{ color: '#FF7DDD', fontSize: 13, lineHeight: 1.6, flex: '0 0 auto' }}>✦</span>
-            <span style={{ fontSize: 13.5, lineHeight: 1.55, color: '#F5F3FF' }}>{b}</span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ maxWidth: 560, margin: '32px auto 0' }}>
+      <div style={{ maxWidth: 560, margin: '20px auto 0' }}>
         {showForm && (
           <form
             onSubmit={submitPrereg}
@@ -346,7 +329,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
               background: 'linear-gradient(160deg,rgba(255,125,221,.08),rgba(150,117,245,.03))',
               border: '1px solid rgba(255,125,221,.18)',
               borderRadius: 20,
-              padding: 32,
+              padding: 'clamp(16px, 4vw, 32px)',
             }}
           >
             <div>
@@ -403,6 +386,24 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
               </div>
               <FandomProgress artist={artistName} />
             </div>
+
+            <div style={{ borderTop: '1px solid rgba(255,255,255,.1)', paddingTop: 14 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#D8C9FF', marginBottom: 10 }}>{tr.prereg.benefitsLabel}</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
+                {[
+                  { amount: '50 POP', label: tr.prereg.basicRewardLabel },
+                  { amount: '100 POP', label: tr.prereg.inviteRewardLabel },
+                ].map(({ amount, label }) => (
+                  <div key={amount} style={{ background: 'rgba(255,125,221,.08)', border: '1px solid rgba(255,125,221,.24)', borderRadius: 12, padding: '12px 8px', textAlign: 'center', minWidth: 0 }}>
+                    <div style={{ fontSize: 'clamp(20px,4vw,25px)', fontWeight: 800, color: '#FF7DDD', lineHeight: 1.3, whiteSpace: 'nowrap' }}>{amount}</div>
+                    <div style={{ color: '#F5F3FF', fontSize: 12, lineHeight: 1.45, marginTop: 5, overflowWrap: 'anywhere' }}>{label}</div>
+                  </div>
+                ))}
+              </div>
+              <p style={{ fontSize: 12, lineHeight: 1.5, color: '#D8C9FF', margin: '10px 0 0' }}>✦ {tr.prereg.benefits[1]}</p>
+              <p style={{ fontSize: 12, lineHeight: 1.5, color: '#B8AFC4', margin: '5px 0 0' }}>{tr.prereg.rewardNote}</p>
+            </div>
+
             <div>
               <label htmlFor={`${uid}-email`} style={{ display: 'block', fontSize: 12.5, color: '#B8AFC4', marginBottom: 6 }}>{tr.prereg.emailLabel}</label>
               <input
@@ -413,7 +414,11 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 style={inputStyle}
+                aria-describedby={`${uid}-email-hint`}
               />
+              <p id={`${uid}-email-hint`} style={{ fontSize: 12.5, lineHeight: 1.6, color: '#D8C9FF', margin: '8px 0 0' }}>
+                {rankingEventActive ? tr.prereg.rankingEmailHint : tr.prereg.emailActionHint}
+              </p>
             </div>
 
             <div>
@@ -428,8 +433,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
               />
             </div>
 
-            <p style={{ fontSize: 13, lineHeight: 1.5, margin: 0, color: rewardTextColor }}>{rewardHintText}</p>
-            <p style={{ fontSize: 11.5, lineHeight: 1.5, color: '#6B6478', margin: 0 }}>{tr.prereg.rewardNote}</p>
+            {referralCode.trim() && <p style={{ fontSize: 13, lineHeight: 1.5, margin: 0, color: '#FF7DDD' }}>{tr.prereg.rewardRef}</p>}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <label
@@ -503,7 +507,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
             >
               {isSubmitting ? tr.prereg.submitting : tr.prereg.submit.replace('{artist}', () => artistName)}
             </button>
-            <p style={{ fontSize: 11.5, lineHeight: 1.5, color: '#6B6478', textAlign: 'center', margin: 0 }}>{tr.prereg.trustNote}</p>
+            <p style={{ fontSize: 12, lineHeight: 1.5, color: '#B8AFC4', textAlign: 'center', margin: 0 }}>{tr.prereg.trustNote}</p>
           </form>
         )}
 
@@ -515,7 +519,6 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
 
         {showSuccess && (
           <div style={{ background: 'rgba(255,125,221,.08)', border: '1px solid rgba(255,125,221,.32)', borderRadius: 20, padding: 32 }}>
-            <p style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.4, margin: '0 0 10px', color: '#F5F3FF' }}>{resultTitle}</p>
             <p style={{ fontSize: 14, lineHeight: 1.6, color: '#B8AFC4', margin: '0 0 24px' }}>{resultBody}</p>
             <div role="status" style={{ background: 'rgba(150,117,245,.16)', border: '1px solid rgba(150,117,245,.5)', borderRadius: 12, padding: '14px 16px', margin: '0 0 20px', textAlign: 'left' }}>
               <p style={{ color: '#F5F3FF', fontSize: 14, fontWeight: 600, lineHeight: 1.65, margin: '0 0 8px' }}>{tr.prereg.verifyEmailHint}</p>
