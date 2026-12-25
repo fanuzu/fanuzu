@@ -207,11 +207,11 @@ export async function submitPreregistration(
   // inactive base code is deliberately treated as if no code were entered
   // at all: a fandom base account that gets deactivated shouldn't suddenly
   // start throwing errors for anyone who still has the old link saved.
-  let referrer: { id: number; email: string; language: string | null; artistName: string } | null = null;
+  let referrer: { id: number; email: string } | null = null;
   let basePartnerId: number | null = null;
   if (referralCodeInput) {
-    const { rows } = await pool.query<{ id: number; email: string; language: string | null; artist_name_input: string }>(
-      'SELECT id, email, language, artist_name_input FROM preregistrations WHERE referral_code = $1',
+    const { rows } = await pool.query<{ id: number; email: string }>(
+      'SELECT id, email FROM preregistrations WHERE referral_code = $1',
       [referralCodeInput.toUpperCase()]
     );
     const row = rows[0];
@@ -219,7 +219,7 @@ export async function submitPreregistration(
       if (row.email.toLowerCase() === emailNormalized) {
         return fail('self_referral_not_allowed', 'You cannot use your own referral code.');
       }
-      referrer = { id: row.id, email: row.email, language: row.language, artistName: row.artist_name_input };
+      referrer = row;
     } else {
       const basePartner = await findBasePartnerByCode(referralCodeInput);
       if (!basePartner) {
@@ -378,22 +378,6 @@ export async function submitPreregistration(
     console.error('sendPreregConfirmationEmail failed:', err);
   }
 
-  // Same timing as the REFERRER_REWARD ledger entry/referrals row above —
-  // not gated on this new fan verifying their email, since the reward
-  // itself isn't either (see the comment on that INSERT). In the
-  // referrer's own language, not the new fan's.
-  if (referrer) {
-    try {
-      await sendReferralNotificationEmail({
-        to: referrer.email,
-        lang: resolveLang(referrer.language ?? ''),
-        artistName: referrer.artistName,
-      });
-    } catch (err) {
-      console.error('sendReferralNotificationEmail failed:', err);
-    }
-  }
-
   return {
     success: true,
     preregistrationOrder: preregistrationId,
@@ -490,10 +474,14 @@ export async function verifyPreregEmail(token: string): Promise<VerifyEmailResul
   await ensureSchema();
   const pool = getPool();
   const client = await pool.connect();
+  let notifyReferrer: { email: string; language: string | null; artistName: string } | null = null;
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query<{ id: number; email_verified_at: string | null; marketing_consent: boolean; language: string | null; utm_campaign: string | null }>(
-      'SELECT id, email_verified_at, marketing_consent, language, utm_campaign FROM preregistrations WHERE email_verify_token = $1 FOR UPDATE',
+    const { rows } = await client.query<{
+      id: number; email_verified_at: string | null; marketing_consent: boolean; language: string | null;
+      utm_campaign: string | null; referred_by_id: number | null;
+    }>(
+      'SELECT id, email_verified_at, marketing_consent, language, utm_campaign, referred_by_id FROM preregistrations WHERE email_verify_token = $1 FOR UPDATE',
       [token]
     );
     const row = rows[0];
@@ -504,8 +492,39 @@ export async function verifyPreregEmail(token: string): Promise<VerifyEmailResul
     const alreadyVerified = row.email_verified_at !== null;
     if (!alreadyVerified) {
       await client.query('UPDATE preregistrations SET email_verified_at = now() WHERE id = $1', [row.id]);
+
+      // Gated on firstVerify specifically (and resolved here, inside the
+      // same FOR UPDATE transaction) so neither a never-verified throwaway
+      // signup nor a repeat click of the same link ever notifies the
+      // referrer — only an actual first-time verified referral does.
+      if (row.referred_by_id) {
+        const { rows: referrerRows } = await client.query<{ email: string; language: string | null; artist_name_input: string }>(
+          'SELECT email, language, artist_name_input FROM preregistrations WHERE id = $1',
+          [row.referred_by_id]
+        );
+        if (referrerRows[0]) {
+          notifyReferrer = {
+            email: referrerRows[0].email,
+            language: referrerRows[0].language,
+            artistName: referrerRows[0].artist_name_input,
+          };
+        }
+      }
     }
     await client.query('COMMIT');
+
+    if (notifyReferrer) {
+      try {
+        await sendReferralNotificationEmail({
+          to: notifyReferrer.email,
+          lang: resolveLang(notifyReferrer.language ?? ''),
+          artistName: notifyReferrer.artistName,
+        });
+      } catch (err) {
+        console.error('sendReferralNotificationEmail failed:', err);
+      }
+    }
+
     return { verified: true, firstVerify: !alreadyVerified, marketingConsent: row.marketing_consent, lang: storedPreregLang(row.language, row.utm_campaign) };
   } catch (err) {
     await client.query('ROLLBACK');
