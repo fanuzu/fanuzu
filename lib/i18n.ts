@@ -42,6 +42,7 @@ export interface TranslationSet {
     rReferralCode: string; rBadgeLabel: string; rRewardStatus: string;
     btnCopyCode: string; btnCopyLink: string; btnShare: string; btnShareX: string;
     btnPassport: string; copiedLabel: string; shareMessage: string;
+    openInvitation: string; invitationBenefit: string; invitationTitle: string; invitationLine: string; invitationDesc: string; invitationReward: string; invitationRecovery: string; invitationOpenCard: string; invitationBack: string; invitationReceived: string; invitationSave: string; invitationShare: string; invitationSaved: string; invitationNotFound: string; invitationShareError: string;
   };
   rankingSection: {
     eyebrow: string;
@@ -159,7 +160,8 @@ ko: {
     rArtist:"함께 응원할 최애",rStatus:"팬덤 사전등록 상태",rStatusVal:"사전등록 접수",rReward:"예약된 POP",rReferralCode:"나의 초대 코드",rBadgeLabel:"사전등록 기념 뱃지",rRewardStatus:"정식 출시 후 가입 완료 시 지급",
     btnCopyCode:"초대 코드 복사",btnCopyLink:'초대 링크 복사',btnShare:'공유하기',btnShareX:'X에 공유',
     btnPassport:'FANUZU PASSPORT 미리보기',copiedLabel:'복사됨',
-    shareMessage:"{artist} 팬들 모여! FANUZU에서 우리 최애를 함께 응원해요. 초대 코드 {code} → {url}"},
+    openInvitation:"이미 사전등록했나요? 내 초대장 열기",invitationBenefit:"내 팬덤 초대장 · 친구에게 공유",invitationTitle:"우리 팬덤 초대장",invitationLine:"우리 {artist} 팬덤에서 만나!",invitationDesc:"친구에게 초대장을 보내고 함께 응원해요.",invitationReward:"친구가 유효한 초대코드로 사전등록하면 나와 친구에게 각 100 POP이 예약돼요.",invitationRecovery:"사전등록 확인 메일에 있는 초대코드로 초대장을 다시 열 수 있어요.",invitationOpenCard:"초대장 열기",invitationBack:"사전등록으로 돌아가기",invitationReceived:"{artist} 팬덤 초대 링크로 왔네요! 초대코드를 확인하고 함께 응원해요.",invitationSave:"초대장 이미지 저장",invitationShare:"친구에게 초대장 보내기",invitationSaved:"초대장 이미지를 저장했어요.",invitationNotFound:"초대장을 열 수 없어요. 확인 메일의 초대코드를 확인해 주세요.",invitationShareError:"공유 또는 복사에 실패했어요. 링크를 직접 복사해 주세요.",
+    shareMessage:"{artist} 팬덤에서 만나! 💜 FANUZU에서 함께 응원해요. 내 초대코드: {code} → {url}"},
   rankingSection:{
     eyebrow:'사전등록 이벤트',subtitle:"팬들과 함께 최애를 가장 빛나게",ctaLabel:"무료로 팬덤 사전등록",
     searchPlaceholder:'내 팬덤 검색',searchNoResults:'검색 결과가 없어요',
@@ -257,7 +259,8 @@ en: {
     rArtist:"Artist you support",rStatus:"Fandom registration status",rStatusVal:"Pre-registration received",rReward:"Reserved POP",rReferralCode:"My invite code",rBadgeLabel:"Pre-registration badge",rRewardStatus:"Awarded after completing sign-up at launch",
     btnCopyCode:"Copy invite code",btnCopyLink:'Copy invite link',btnShare:'Share',btnShareX:'Share on X',
     btnPassport:'Preview my FANUZU PASSPORT',copiedLabel:'Copied',
-    shareMessage:"Calling all {artist} fans! Let’s support our favorite artist together on FANUZU. Invite code {code} → {url}"},
+    openInvitation:"Already pre-registered? Open your invitation",invitationBenefit:"Your fandom invitation to share with friends",invitationTitle:"Your fandom invitation",invitationLine:"See you in the {artist} fandom!",invitationDesc:"Send your invitation to a friend and support your bias together.",invitationReward:"When a friend pre-registers with your valid code, 100 POP is reserved for each of you.",invitationRecovery:"Find your invite code in your confirmation email to reopen your invitation.",invitationOpenCard:"Open invitation",invitationBack:"Back to pre-registration",invitationReceived:"You followed an invite to the {artist} fandom! Check the code and join fellow fans.",invitationSave:"Save invitation image",invitationShare:"Send invitation to a friend",invitationSaved:"Invitation image saved.",invitationNotFound:"We couldn’t find that invitation. Check the invite code in your confirmation email.",invitationShareError:"Couldn’t share or copy. Please copy the link manually.",
+    shareMessage:"See you in the {artist} fandom! 💜 Let’s cheer on our bias together on FANUZU. My invite code: {code} → {url}"},
   rankingSection:{
     eyebrow:'Pre-registration ranking event',subtitle:"Bring your fandom together and make your bias shine.",ctaLabel:"Pre-register for free",
     searchPlaceholder:'Search your fandom',searchNoResults:'No matching fandom found',
@@ -355,7 +358,8 @@ ja: {
     rArtist:"応援する推し",rStatus:"ファンダム事前登録状況",rStatusVal:"事前登録受付済み",rReward:"予約済みPOP",rReferralCode:"自分の招待コード",rBadgeLabel:"事前登録記念バッジ",rRewardStatus:"正式リリース後の会員登録完了時に付与",
     btnCopyCode:"招待コードをコピー",btnCopyLink:'招待リンクをコピー',btnShare:'共有する',btnShareX:'Xでシェア',
     btnPassport:'FANUZU PASSPORTをプレビュー',copiedLabel:'コピーしました',
-    shareMessage:"{artist}推しのみんな、集合！ FANUZUで推しを一緒に応援しよう。招待コード {code} → {url}"},
+    openInvitation:"事前登録済み？招待状を開く",invitationBenefit:"推しのファンダム招待状・友だちにシェア",invitationTitle:"ファンダム招待状",invitationLine:"{artist}推しの仲間と一緒に！",invitationDesc:"友だちに招待状を送って、推しを一緒に応援しよう。",invitationReward:"友だちが有効な招待コードで事前登録すると、あなたと友だちに100 POPずつ予約されるよ。",invitationRecovery:"事前登録の確認メールにある招待コードで、招待状をもう一度開けるよ。",invitationOpenCard:"招待状を開く",invitationBack:"事前登録に戻る",invitationReceived:"{artist}推しへの招待リンクから来てくれたね！コードを確認して、一緒に応援しよう。",invitationSave:"招待状の画像を保存",invitationShare:"友だちに招待状を送る",invitationSaved:"招待状の画像を保存したよ。",invitationNotFound:"招待状が見つからないよ。確認メールの招待コードを確かめてね。",invitationShareError:"共有またはコピーできなかったよ。リンクを直接コピーしてね。",
+    shareMessage:"{artist}推しのみんな、一緒に応援しよう！💜 FANUZUで待ってるね。招待コード：{code} → {url}"},
   rankingSection:{
     eyebrow:'事前登録ランキング戦',subtitle:"仲間と一緒に、推しをもっと輝かせよう。",ctaLabel:"無料で事前登録",
     searchPlaceholder:'自分のファンダムを検索',searchNoResults:'該当するファンダムが見つかりません',
@@ -453,7 +457,8 @@ es: {
     rArtist:"Artista al que apoyas",rStatus:"Estado de la preinscripción",rStatusVal:"Preinscripción recibida",rReward:"POP reservados",rReferralCode:"Mi código de invitación",rBadgeLabel:"Insignia de preinscripción",rRewardStatus:"Se otorga al completar el registro tras el lanzamiento",
     btnCopyCode:"Copiar código de invitación",btnCopyLink:'Copiar enlace de invitación',btnShare:'Compartir',btnShareX:'Compartir en X',
     btnPassport:'Vista previa de mi FANUZU PASSPORT',copiedLabel:'Copiado',
-    shareMessage:"¡Fans de {artist}, únanse! Apoyemos a nuestro artista juntos en FANUZU. Código de invitación {code} → {url}"},
+    openInvitation:"¿Ya te preinscribiste? Abre tu invitación",invitationBenefit:"Tu invitación al fandom para compartir con amigos",invitationTitle:"Tu invitación al fandom",invitationLine:"¡Nos vemos en el fandom de {artist}!",invitationDesc:"Envía tu invitación a un amigo y apoyen juntos a su bias.",invitationReward:"Si un amigo se preinscribe con tu código válido, se reservan 100 POP para cada uno.",invitationRecovery:"Usa el código de tu correo de confirmación para volver a abrir tu invitación.",invitationOpenCard:"Abrir invitación",invitationBack:"Volver a la preinscripción",invitationReceived:"¡Llegaste por una invitación al fandom de {artist}! Revisa el código y únete a otros fans.",invitationSave:"Guardar imagen de invitación",invitationShare:"Enviar invitación a un amigo",invitationSaved:"Imagen de invitación guardada.",invitationNotFound:"No encontramos esa invitación. Revisa el código en tu correo de confirmación.",invitationShareError:"No se pudo compartir o copiar. Copia el enlace manualmente.",
+    shareMessage:"¡Nos vemos en el fandom de {artist}! 💜 Apoyemos a nuestro bias en FANUZU. Mi código: {code} → {url}"},
   rankingSection:{
     eyebrow:'Evento de ranking de preinscripción',subtitle:"Con tu fandom, haz brillar a tu artista favorito.",ctaLabel:"Preinscríbete gratis",
     searchPlaceholder:'Busca tu fandom',searchNoResults:'No se encontró ningún fandom',
@@ -551,7 +556,8 @@ zhHans: {
     rArtist:"一起应援的爱豆",rStatus:"粉丝团预注册状态",rStatusVal:"预注册已受理",rReward:"已预留 POP",rReferralCode:"我的邀请码",rBadgeLabel:"预注册纪念徽章",rRewardStatus:"正式上线后完成会员注册时发放",
     btnCopyCode:"复制邀请码",btnCopyLink:'复制邀请链接',btnShare:'分享',btnShareX:'分享到 X',
     btnPassport:'预览我的 FANUZU PASSPORT',copiedLabel:'已复制',
-    shareMessage:"{artist} 的粉丝集合啦！一起在 FANUZU 为爱豆应援吧。邀请码 {code} → {url}"},
+    openInvitation:"已经预注册？打开我的邀请函",invitationBenefit:"专属粉丝团邀请函，可分享给好友",invitationTitle:"我的粉丝团邀请函",invitationLine:"在 {artist} 粉丝团等你！",invitationDesc:"把邀请函发给好友，和同担一起应援。",invitationReward:"好友使用有效邀请码预注册，你和好友各预留 100 POP。",invitationRecovery:"输入预注册确认邮件里的邀请码，即可再次打开邀请函。",invitationOpenCard:"打开邀请函",invitationBack:"返回预注册",invitationReceived:"你通过 {artist} 粉丝团的邀请链接来啦！确认邀请码，一起应援吧。",invitationSave:"保存邀请函图片",invitationShare:"发送邀请函给好友",invitationSaved:"邀请函图片已保存。",invitationNotFound:"未找到邀请函，请检查确认邮件里的邀请码。",invitationShareError:"分享或复制失败，请手动复制链接。",
+    shareMessage:"在 {artist} 粉丝团等你！💜 一起在 FANUZU 为爱豆应援吧。我的邀请码：{code} → {url}"},
   rankingSection:{
     eyebrow:"预注册排行榜活动",subtitle:"和同担一起让爱豆闪耀。",ctaLabel:"免费预注册",
     searchPlaceholder:'搜索我的粉丝团',searchNoResults:'未找到匹配的粉丝团',
@@ -649,7 +655,8 @@ zhHant: {
     rArtist:"一起應援的本命",rStatus:"粉絲團預先登記狀態",rStatusVal:"已收到預先登記",rReward:"已預留 POP",rReferralCode:"我的邀請碼",rBadgeLabel:"預先登記紀念徽章",rRewardStatus:"正式上線後完成會員註冊時發放",
     btnCopyCode:"複製邀請碼",btnCopyLink:'複製邀請連結',btnShare:'分享',btnShareX:'分享到 X',
     btnPassport:'預覽我的 FANUZU PASSPORT',copiedLabel:'已複製',
-    shareMessage:"{artist} 的粉絲集合啦！一起在 FANUZU 為本命應援吧。邀請碼 {code} → {url}"},
+    openInvitation:"已經預先登記？開啟我的邀請卡",invitationBenefit:"專屬粉絲團邀請卡，可分享給朋友",invitationTitle:"我的粉絲團邀請卡",invitationLine:"在 {artist} 粉絲團等你！",invitationDesc:"把邀請卡傳給朋友，和同好一起應援。",invitationReward:"朋友使用有效邀請碼預先登記，你和朋友各預留 100 POP。",invitationRecovery:"輸入預先登記確認信中的邀請碼，就能再次開啟邀請卡。",invitationOpenCard:"開啟邀請卡",invitationBack:"返回預先登記",invitationReceived:"你透過 {artist} 粉絲團的邀請連結來了！確認邀請碼，一起為本命應援吧。",invitationSave:"儲存邀請卡圖片",invitationShare:"傳送邀請卡給朋友",invitationSaved:"邀請卡圖片已儲存。",invitationNotFound:"找不到邀請卡，請確認登記確認信中的邀請碼。",invitationShareError:"無法分享或複製，請手動複製連結。",
+    shareMessage:"在 {artist} 粉絲團等你！💜 一起在 FANUZU 為本命應援吧。我的邀請碼：{code} → {url}"},
   rankingSection:{
     eyebrow:"預先登記排行榜活動",subtitle:"和同好一起讓本命閃耀。",ctaLabel:"免費預先登記",
     searchPlaceholder:'搜尋我的粉絲團',searchNoResults:'未找到符合的粉絲團',
@@ -747,7 +754,8 @@ id: {
     rArtist:"Artis yang kamu dukung",rStatus:"Status pra-pendaftaran fandom",rStatusVal:"Pra-pendaftaran diterima",rReward:"POP yang dicadangkan",rReferralCode:"Kode undanganku",rBadgeLabel:"Badge pra-pendaftaran",rRewardStatus:"Diberikan setelah pendaftaran akun selesai saat peluncuran",
     btnCopyCode:"Salin kode undangan",btnCopyLink:'Salin tautan undangan',btnShare:'Bagikan',btnShareX:'Bagikan di X',
     btnPassport:'Pratinjau FANUZU PASSPORT-ku',copiedLabel:'Tersalin',
-    shareMessage:"Fans {artist}, merapat! Yuk, dukung bias kita bareng di FANUZU. Kode undangan {code} → {url}"},
+    openInvitation:"Sudah pra-daftar? Buka undanganmu",invitationBenefit:"Undangan fandommu untuk dibagikan ke teman",invitationTitle:"Undangan fandommu",invitationLine:"Sampai ketemu di fandom {artist}!",invitationDesc:"Kirim undangan ke teman dan dukung bias bareng.",invitationReward:"Kalau teman pra-daftar dengan kode validmu, masing-masing dicadangkan 100 POP.",invitationRecovery:"Pakai kode undangan di email konfirmasi untuk buka lagi undanganmu.",invitationOpenCard:"Buka undangan",invitationBack:"Kembali ke pra-pendaftaran",invitationReceived:"Kamu datang lewat undangan fandom {artist}! Cek kodenya dan dukung bias bareng.",invitationSave:"Simpan gambar undangan",invitationShare:"Kirim undangan ke teman",invitationSaved:"Gambar undangan tersimpan.",invitationNotFound:"Undangan tidak ditemukan. Cek kode di email konfirmasimu.",invitationShareError:"Gagal membagikan atau menyalin. Salin tautan secara manual.",
+    shareMessage:"Sampai ketemu di fandom {artist}! 💜 Yuk dukung bias bareng di FANUZU. Kode undanganku: {code} → {url}"},
   rankingSection:{
     eyebrow:'Event ranking pra-pendaftaran',subtitle:"Ajak fandommu berkumpul dan buat biasmu bersinar.",ctaLabel:"Pra-daftar gratis",
     searchPlaceholder:'Cari fandommu',searchNoResults:'Fandom tidak ditemukan',
@@ -845,7 +853,8 @@ fil: {
     rArtist:"Artist na sinusuportahan mo",rStatus:"Status ng fandom pre-registration",rStatusVal:"Natanggap ang pre-registration",rReward:"Nakareserbang POP",rReferralCode:"Invite code ko",rBadgeLabel:"Pre-registration badge",rRewardStatus:"Ibibigay matapos ang account registration sa official launch",
     btnCopyCode:"Kopyahin ang invite code",btnCopyLink:'Kopyahin ang invite link',btnShare:'Ibahagi',btnShareX:'Ibahagi sa X',
     btnPassport:'I-preview ang FANUZU PASSPORT ko',copiedLabel:'Nakopya',
-    shareMessage:"{artist} fans, assemble! Sabay-sabay nating suportahan ang bias natin sa FANUZU. Invite code {code} → {url}"},
+    openInvitation:"Pre-registered na? Buksan ang invitation mo",invitationBenefit:"Fandom invitation na puwedeng i-share sa friends",invitationTitle:"Invitation sa fandom mo",invitationLine:"Kita-kits sa fandom ng {artist}!",invitationDesc:"I-send ang invitation sa friend at suportahan ang bias nang sama-sama.",invitationReward:"Kapag nag-pre-register ang friend gamit ang valid code mo, tig-100 POP ang nakalaan sa inyo.",invitationRecovery:"Gamitin ang invite code sa confirmation email para buksan ulit ang invitation mo.",invitationOpenCard:"Buksan ang invitation",invitationBack:"Bumalik sa pre-registration",invitationReceived:"Galing ka sa invite link ng fandom ng {artist}! I-check ang code at sumama sa kapwa fans.",invitationSave:"I-save ang invitation image",invitationShare:"I-send ang invitation sa friend",invitationSaved:"Na-save ang invitation image.",invitationNotFound:"Hindi nakita ang invitation. I-check ang invite code sa confirmation email mo.",invitationShareError:"Hindi na-share o nakopya. Pakikopya ang link nang manu-mano.",
+    shareMessage:"Kita-kits sa fandom ng {artist}! 💜 Tara, suportahan natin ang bias sa FANUZU. Invite code ko: {code} → {url}"},
   rankingSection:{
     eyebrow:'Ranking event ng pre-registration',subtitle:"Magsama-sama ang fandom at pasikatin ang bias!",ctaLabel:"Mag-pre-register nang libre",
     searchPlaceholder:'Hanapin ang fandom mo',searchNoResults:'Walang nahanap na fandom',
@@ -943,7 +952,8 @@ th: {
     rArtist:"ศิลปินที่คุณซัพพอร์ต",rStatus:"สถานะการลงทะเบียนแฟนด้อมล่วงหน้า",rStatusVal:"ได้รับการลงทะเบียนล่วงหน้าแล้ว",rReward:"POP ที่สำรองไว้",rReferralCode:"รหัสเชิญของฉัน",rBadgeLabel:"แบดจ์ลงทะเบียนล่วงหน้า",rRewardStatus:"ได้รับเมื่อสมัครสมาชิกเสร็จหลังแอปเปิดตัว",
     btnCopyCode:"คัดลอกรหัสเชิญ",btnCopyLink:'คัดลอกลิงก์เชิญ',btnShare:'แชร์',btnShareX:'แชร์บน X',
     btnPassport:'ดูตัวอย่าง FANUZU PASSPORT ของฉัน',copiedLabel:'คัดลอกแล้ว',
-    shareMessage:"แฟน ๆ {artist} มารวมตัวกัน! มาซัพพอร์ตเมนไปด้วยกันบน FANUZU รหัสเชิญ {code} → {url}"},
+    openInvitation:"ลงทะเบียนแล้วใช่ไหม? เปิดการ์ดเชิญของคุณ",invitationBenefit:"การ์ดเชิญประจำด้อม แชร์ให้เพื่อนได้",invitationTitle:"การ์ดเชิญเข้าด้อม",invitationLine:"เจอกันในด้อม {artist} นะ!",invitationDesc:"ส่งการ์ดเชิญให้เพื่อน แล้วมาซัพพอร์ตเมนด้วยกัน",invitationReward:"เมื่อเพื่อนลงทะเบียนล่วงหน้าด้วยรหัสที่ถูกต้องของคุณ คุณและเพื่อนจะได้รับการสำรองคนละ 100 POP",invitationRecovery:"ใช้รหัสเชิญในอีเมลยืนยันการลงทะเบียนเพื่อเปิดการ์ดเชิญอีกครั้ง",invitationOpenCard:"เปิดการ์ดเชิญ",invitationBack:"กลับไปลงทะเบียนล่วงหน้า",invitationReceived:"คุณมาจากลิงก์เชิญเข้าด้อม {artist} เช็กรหัสเชิญแล้วมาซัพพอร์ตด้วยกันนะ",invitationSave:"บันทึกรูปการ์ดเชิญ",invitationShare:"ส่งการ์ดเชิญให้เพื่อน",invitationSaved:"บันทึกรูปการ์ดเชิญแล้ว",invitationNotFound:"ไม่พบการ์ดเชิญ กรุณาตรวจสอบรหัสในอีเมลยืนยัน",invitationShareError:"แชร์หรือคัดลอกไม่สำเร็จ กรุณาคัดลอกลิงก์ด้วยตนเอง",
+    shareMessage:"เจอกันในด้อม {artist} นะ! 💜 มาซัพพอร์ตเมนด้วยกันบน FANUZU รหัสเชิญของฉัน: {code} → {url}"},
   rankingSection:{
     eyebrow:'กิจกรรมจัดอันดับการลงทะเบียนล่วงหน้า',subtitle:"รวมพลังแฟนด้อม ให้เมนของเราเปล่งประกาย",ctaLabel:"ลงทะเบียนล่วงหน้าฟรี",
     searchPlaceholder:'ค้นหาแฟนด้อมของคุณ',searchNoResults:'ไม่พบแฟนด้อมที่ตรงกัน',
