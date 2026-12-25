@@ -95,7 +95,7 @@ export const LANG_LABELS: Record<Lang, string> = { ko:'KO', en:'EN', ja:'日本�
 export const T: Record<Lang, TranslationSet> = {
 ko: {
   nav:{why:'왜 FANUZU인가',exp:'기여 체험',system:'기여 시스템',passport:'PASSPORT',prereg:'사전등록',cta:"팬덤 사전등록",close:'닫기',appDownloadCta:'앱 다운로드'},
-  hero:{badge:"K-POP 팬들이 함께하는 우주",t1:"같은 최애,",t2:"함께하는 팬심.",t3:"최애를 빛나게.",
+  hero:{badge:"K-POP 팬들이 함께하는 우주",t1:'나의 최애를',t2:'팬덤우주에서',t3:'가장 밝게 빛나게.',
     ctaPrimary:"내 최애 팬덤에 함께하기",ctaPrereg:"내 최애 팬덤 사전등록",ctaSecondary:'FANUZU가 다른 이유',
     detailsCta:'자세히 보기',
     subLead:"같은 최애를 좋아하는 팬들이 모여 하나의 팬덤 행성을 함께 키워요.",
@@ -193,7 +193,7 @@ ko: {
 },
 en: {
   nav:{why:'Why FANUZU',exp:'Try POP',system:'Planet System',passport:'PASSPORT',prereg:'Pre-register',cta:"Join your fandom",close:'Close',appDownloadCta:'Download the app'},
-  hero:{badge:"K-POP FANS, ONE UNIVERSE",t1:"Same bias.",t2:"One fandom.",t3:"Let’s shine together.",
+  hero:{badge:"K-POP FANS, ONE UNIVERSE",t1:'Make our star',t2:'the brightest',t3:'in the fandom universe.',
     ctaPrimary:"Join my fandom",ctaPrereg:"Pre-register for my fandom",ctaSecondary:'Why FANUZU',
     detailsCta:'See how it works',
     subLead:"Fans who love the same artist come together to grow one shared fandom planet.",
@@ -291,7 +291,7 @@ en: {
 },
 ja: {
   nav:{why:'FANUZUとは',exp:'POPを体験',system:'惑星システム',passport:'PASSPORT',prereg:'事前登録',cta:"推しのファンダムに参加",close:'閉じる',appDownloadCta:'アプリをダウンロード'},
-  hero:{badge:"K-POPファンがつながる宇宙",t1:"同じ推し、",t2:"同じ想い。",t3:"一緒に輝かせよう。",
+  hero:{badge:"K-POPファンがつながる宇宙",t1:'私たちの星を',t2:'このファンダム宇宙で',t3:'いちばん輝く星に。',
     ctaPrimary:"推しのファンダムに参加",ctaPrereg:"推しのファンダムに事前登録",ctaSecondary:'FANUZUが選ばれる理由',
     detailsCta:'詳しく見る',
     subLead:"同じ推しを応援するファンが集まり、ひとつのファンダムの星を一緒に育てる場所。",
@@ -389,7 +389,7 @@ ja: {
 },
 es: {
   nav:{why:'Por qué FANUZU',exp:'Prueba POP',system:'Sistema planetario',passport:'PASSPORT',prereg:'Preinscripción',cta:"Únete a tu fandom",close:'Cerrar',appDownloadCta:'Descargar la app'},
-  hero:{badge:"FANS DEL K-POP, UN SOLO UNIVERSO",t1:"Un mismo bias.",t2:"Un mismo fandom.",t3:"Brillemos juntos.",
+  hero:{badge:"FANS DEL K-POP, UN SOLO UNIVERSO",t1:'Hagamos que nuestra estrella',t2:'sea la que más brille',t3:'en todo el universo del fandom.',
     ctaPrimary:"Unirme a mi fandom",ctaPrereg:"Preinscribirme en mi fandom",ctaSecondary:'Por qué FANUZU',
     detailsCta:'Ver cómo funciona',
     subLead:"Los fans de un mismo artista se unen para hacer crecer un planeta del fandom entre todos.",
@@ -487,7 +487,7 @@ es: {
 },
 zhHans: {
   nav:{why:'为什么选择 FANUZU',exp:'体验 POP',system:'星球系统',passport:'PASSPORT',prereg:'预注册',cta:"加入我的粉丝团",close:'关闭',appDownloadCta:'下载App'},
-  hero:{badge:"K-POP 粉丝共同应援的宇宙",t1:"同一个爱豆，",t2:"同一份热爱，",t3:"一起让TA闪耀。",
+  hero:{badge:"K-POP 粉丝共同应援的宇宙",t1:'让我们的星球',t2:'在这片粉丝宇宙中',t3:'闪耀得最亮。',
     ctaPrimary:"加入爱豆的粉丝团",ctaPrereg:"预注册我的粉丝团",ctaSecondary:'FANUZU 有什么不同',
     detailsCta:'查看详情',
     subLead:"喜欢同一位艺人的粉丝相聚，一起培育一颗属于大家的粉丝星球。",
@@ -585,7 +585,7 @@ zhHans: {
 },
 zhHant: {
   nav:{why:'為什麼選擇 FANUZU',exp:'體驗 POP',system:'星球系統',passport:'PASSPORT',prereg:'預先登記',cta:"加入本命粉絲團",close:'關閉',appDownloadCta:'下載App'},
-  hero:{badge:"K-POP 粉絲一起應援的宇宙",t1:"同一個本命，",t2:"同一份心意，",t3:"一起讓本命閃耀。",
+  hero:{badge:"K-POP 粉絲一起應援的宇宙",t1:'讓我們的星球',t2:'在這片粉絲宇宙中',t3:'閃耀得最亮。',
     ctaPrimary:"加入本命粉絲團",ctaPrereg:"預先登記本命粉絲團",ctaSecondary:'FANUZU 有什麼不同',
     detailsCta:'查看詳情',
     subLead:"喜歡同一位藝人的粉絲聚在一起，共同培育一顆屬於粉絲團的星球。",
@@ -683,7 +683,7 @@ zhHant: {
 },
 id: {
   nav:{why:'Mengapa FANUZU',exp:'Coba POP',system:'Sistem Planet',passport:'PASSPORT',prereg:'Pra-daftar',cta:"Gabung fandommu",close:'Tutup',appDownloadCta:'Unduh aplikasi'},
-  hero:{badge:"FANS K-POP, SATU SEMESTA",t1:"Satu bias.",t2:"Satu fandom.",t3:"Bersinar bareng.",
+  hero:{badge:"FANS K-POP, SATU SEMESTA",t1:'Buat bintang kita',t2:'bersinar paling terang',t3:'di alam semesta fandom.',
     ctaPrimary:"Gabung fandomku",ctaPrereg:"Pra-daftar untuk fandomku",ctaSecondary:'Kenapa FANUZU',
     detailsCta:'Lihat selengkapnya',
     subLead:"Fans yang mendukung artis yang sama berkumpul dan menumbuhkan satu planet fandom bareng-bareng.",
@@ -781,7 +781,7 @@ id: {
 },
 fil: {
   nav:{why:'Bakit FANUZU',exp:'Subukan ang POP',system:'Sistema ng Planeta',passport:'PASSPORT',prereg:'Mag-pre-register',cta:"Sumali sa fandom mo",close:'Isara',appDownloadCta:'I-download ang app'},
-  hero:{badge:"K-POP FANS, IISANG UNIVERSE",t1:"Iisang bias.",t2:"Iisang fandom.",t3:"Sabay tayong mag-shine.",
+  hero:{badge:"K-POP FANS, IISANG UNIVERSE",t1:'Gawing pinakamaliwanag',t2:'ang bituin natin',t3:'sa fandom universe.',
     ctaPrimary:"Sumali sa fandom ko",ctaPrereg:"Mag-pre-register sa fandom ko",ctaSecondary:'Bakit FANUZU',
     detailsCta:'Tingnan ang detalye',
     subLead:"Ang fans ng iisang artist ay nagsasama-sama para palaguin ang iisang fandom planet.",
@@ -879,7 +879,7 @@ fil: {
 },
 th: {
   nav:{why:'ทำไมต้อง FANUZU',exp:'ลองใช้ POP',system:'ระบบดาวเคราะห์',passport:'PASSPORT',prereg:'ลงทะเบียนล่วงหน้า',cta:"เข้าร่วมแฟนด้อม",close:'ปิด',appDownloadCta:'ดาวน์โหลดแอป'},
-  hero:{badge:"จักรวาลของแฟน K-POP ที่ซัพพอร์ตด้วยกัน",t1:"เมนเดียวกัน",t2:"แฟนด้อมเดียวกัน",t3:"ซัพพอร์ตไปด้วยกัน",
+  hero:{badge:"จักรวาลของแฟน K-POP ที่ซัพพอร์ตด้วยกัน",t1:'ทำให้ดาวของเรา',t2:'สว่างที่สุด',t3:'ในจักรวาลแฟนด้อม',
     ctaPrimary:"เข้าร่วมแฟนด้อมของเมน",ctaPrereg:"ลงทะเบียนล่วงหน้าเข้าด้อม",ctaSecondary:'ทำไมต้อง FANUZU',
     detailsCta:'ดูรายละเอียด',
     subLead:"แฟน ๆ ที่ชอบศิลปินคนเดียวกันมารวมตัวกัน เพื่อให้ดาวของแฟนด้อมเติบโตไปด้วยกัน",
