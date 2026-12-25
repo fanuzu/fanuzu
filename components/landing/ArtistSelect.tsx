@@ -40,9 +40,11 @@ const newBadgeStyle: React.CSSProperties = {
 export default function ArtistSelect({
   onConfirm,
   headingId,
+  onOpenInvitation,
 }: {
   onConfirm: (artist: string) => void;
   headingId?: string;
+  onOpenInvitation?: () => void;
 }) {
   const { tr } = useLang();
   const [showCustomInput, setShowCustomInput] = useState(false);
@@ -103,6 +105,12 @@ export default function ArtistSelect({
         ✨ {tr.prereg.selectTitle}
       </h2>
       <p style={{ fontSize: 14.5, color: '#B8AFC4', margin: '0 0 22px' }}>{tr.prereg.selectSub}</p>
+
+      {onOpenInvitation && (
+        <button type="button" onClick={onOpenInvitation} style={{ display: 'inline-flex', margin: '0 0 20px', background: 'rgba(255,125,221,.08)', border: '1px solid rgba(255,125,221,.25)', borderRadius: 999, color: '#D8C9FF', fontWeight: 650, padding: '10px 16px', fontSize: 13, lineHeight: 1.4, cursor: 'pointer', fontFamily: 'inherit' }}>
+          {tr.prereg.openInvitation}
+        </button>
+      )}
 
       <ArtistRanking />
 

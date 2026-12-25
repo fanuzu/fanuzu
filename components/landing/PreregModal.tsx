@@ -8,7 +8,7 @@ import PreregFormContent from './PreregFormContent';
 const HEADING_ID = 'prereg-modal-heading';
 
 export default function PreregModal() {
-  const { isOpen, closeModal } = usePreregModal();
+  const { isOpen, initialView, closeModal } = usePreregModal();
   const { tr } = useLang();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -93,7 +93,7 @@ export default function PreregModal() {
         >
           ×
         </button>
-        <PreregFormContent headingId={HEADING_ID} onRequestClose={closeModal} />
+        <PreregFormContent key={initialView} initialView={initialView} headingId={HEADING_ID} onRequestClose={closeModal} />
       </div>
     </div>
   );

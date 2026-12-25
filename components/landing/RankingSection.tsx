@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useLang } from '@/components/providers/LangProvider';
 import { usePreregModal } from '@/components/providers/PreregModalProvider';
 import ArtistPlanetName from './ArtistPlanetName';
-import { getMyReferralCode, buildReferralShareUrl, onMyReferralCodeSaved } from './attribution';
+import { getMyReferralCode, onMyReferralCodeSaved } from './attribution';
 
 interface RankingRow {
   artist: string;
@@ -82,7 +82,7 @@ const INTL_LOCALE: Record<string, string> = {
 
 export default function RankingSection() {
   const { tr, lang } = useLang();
-  const { openModal } = usePreregModal();
+  const { openModal, openInvitation } = usePreregModal();
   const [data, setData] = useState<RankingApiResponse | null>(null);
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => Date.now());
@@ -94,7 +94,6 @@ export default function RankingSection() {
   // them first. null on both server and first client render avoids a
   // hydration mismatch (localStorage isn't readable during SSR).
   const [myReferralCode, setMyReferralCode] = useState<string | null>(null);
-  const [inviteCopied, setInviteCopied] = useState(false);
   useEffect(() => {
     setMyReferralCode(getMyReferralCode());
     // Covers registering later in the same tab, after this section already
@@ -103,18 +102,6 @@ export default function RankingSection() {
     return onMyReferralCodeSaved((code) => setMyReferralCode(code));
   }, []);
 
-  function handleInviteShare() {
-    if (!myReferralCode) return;
-    const url = buildReferralShareUrl(myReferralCode).toString();
-    const text = tr.prereg.shareMessage.replace('{code}', myReferralCode).replace('{url}', url);
-    if (navigator.share) {
-      navigator.share({ text, url }).catch(() => {});
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => {});
-      setInviteCopied(true);
-      setTimeout(() => setInviteCopied(false), 1600);
-    }
-  }
 
   useEffect(() => {
     let cancelled = false;
@@ -506,7 +493,7 @@ export default function RankingSection() {
                   {tr.rankingSection.inviteToClimbLine}
                 </p>
                 <button
-                  onClick={handleInviteShare}
+                  onClick={openInvitation}
                   style={{
                     background: 'rgba(255,255,255,.06)',
                     border: '1px solid rgba(255,125,221,.4)',
@@ -521,7 +508,7 @@ export default function RankingSection() {
                     maxWidth: 320,
                   }}
                 >
-                  {inviteCopied ? tr.prereg.copiedLabel : tr.prereg.btnShare}
+                  {tr.prereg.openInvitation}
                 </button>
               </div>
             )}
