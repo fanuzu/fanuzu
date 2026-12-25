@@ -30,22 +30,22 @@ export const siteViewport: Viewport = {
 // slogan table (ranking-section subtitle unification).
 const SEO_META: Record<Lang, { title: string; description: string; artistTitle: (artist: string) => string; artistDescription: (artist: string) => string }> = {
   ko: {
-    title: 'FANUZU | 나의 최애를 이 우주에서 가장 빛나게',
-    description: '우리 팬덤의 힘으로 최애에게 광고를 선물하세요. 지금 무료로 사전등록하고 FANUZU와 함께 팬덤 행성을 키워보세요.',
-    artistTitle: (artist) => `FANUZU | ${artist}와 함께 사전등록 이벤트 참여하기`,
-    artistDescription: (artist) => `우리 팬덤의 힘으로 ${artist}에게 광고를 선물하세요. 지금 무료로 사전등록하세요.`,
+    title: "FANUZU | 같은 최애, 함께하는 팬심",
+    description: "같은 최애를 좋아하는 팬들과 함께 팬덤 행성을 키워요. 무료 사전등록으로 팬덤의 응원 광고 도전에 참여하세요.",
+    artistTitle: (artist) => `FANUZU | ${artist} 팬덤에 함께해요`,
+    artistDescription: (artist) => `${artist}를 응원하는 팬들과 함께해요. 무료 사전등록하고 우리 팬덤의 행성을 함께 키워요.`,
   },
   en: {
-    title: 'FANUZU | Make Your Bias Shine the Brightest',
-    description: 'Turn fan actions into real campaigns for your favorite K-pop artist. Pre-register free and grow your fandom planet with FANUZU.',
-    artistTitle: (artist) => `FANUZU | Pre-register for ${artist}'s fandom event`,
-    artistDescription: (artist) => `Turn your fandom's power into a real ad for ${artist}. Pre-register free now.`,
+    title: "FANUZU | Same Bias, One Fandom",
+    description: "Meet fans who love the same K-pop artist. Pre-register for free and grow your shared fandom planet together.",
+    artistTitle: (artist) => `FANUZU | Join ${artist}’s fandom`,
+    artistDescription: (artist) => `Calling all ${artist} fans! Pre-register for free and grow your shared fandom planet together.`,
   },
   ja: {
-    title: 'FANUZU | 推しを宇宙で一番輝かせよう',
-    description: 'ファンの力でアーティストに広告をプレゼント。今すぐ無料で事前登録して、FANUZUでファンダム惑星を育てよう。',
-    artistTitle: (artist) => `FANUZU | ${artist}の事前登録イベントに参加する`,
-    artistDescription: (artist) => `ファンの力で${artist}に広告をプレゼント。今すぐ無料で事前登録しよう。`,
+    title: "FANUZU | 同じ推し、同じ想い。",
+    description: "同じ推しを応援する仲間とつながり、ひとつのファンダムの星を育てよう。今すぐ無料で事前登録。",
+    artistTitle: (artist) => `FANUZU | ${artist}推しのみんな、集合！`,
+    artistDescription: (artist) => `${artist}を応援する仲間と一緒に。無料で事前登録して、みんなでファンダムの星を育てよう。`,
   },
   es: {
     title: 'FANUZU | Haz Brillar a Tu Artista Favorito',
@@ -60,10 +60,10 @@ const SEO_META: Record<Lang, { title: string; description: string; artistTitle: 
     artistDescription: (artist) => `用粉丝的力量为${artist}献上广告支持。现在就免费预注册。`,
   },
   zhHant: {
-    title: 'FANUZU | 讓你的偶像成為宇宙中最閃耀的星',
-    description: '用粉絲的力量為偶像獻上廣告支持。立即免費預先註冊，和FANUZU一起培育你的飯圈星球。',
-    artistTitle: (artist) => `FANUZU | 一起為${artist}預先註冊吧`,
-    artistDescription: (artist) => `用粉絲的力量為${artist}獻上廣告支持。現在就免費預先註冊。`,
+    title: "FANUZU | 同一個本命，同一份心意",
+    description: "和喜歡同一本命的同好相聚，一起培育粉絲星球。免費預先登記，為本命一起應援！",
+    artistTitle: (artist) => `FANUZU | ${artist} 的粉絲集合啦！`,
+    artistDescription: (artist) => `和喜歡 ${artist} 的同好一起加入，免費預先登記，共同培育粉絲星球。`,
   },
   id: {
     title: 'FANUZU | Buat Biasmu Bersinar Paling Terang',

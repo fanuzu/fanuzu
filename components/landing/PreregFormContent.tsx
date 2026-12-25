@@ -224,7 +224,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
   function copyLink() {
     const code = result ? result.code : '';
     if (!code) return;
-    const shareText = tr.prereg.shareMessage.replace('{code}', code).replace('{url}', buildShareUrl(code).toString());
+    const shareText = tr.prereg.shareMessage.replace('{artist}', () => artistName).replace('{code}', code).replace('{url}', buildShareUrl(code).toString());
     if (navigator.clipboard) navigator.clipboard.writeText(shareText).catch(() => {});
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 1600);
@@ -234,7 +234,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
     const code = result ? result.code : '';
     if (!code) return;
     const url = buildShareUrl(code).toString();
-    const text = tr.prereg.shareMessage.replace('{code}', code).replace('{url}', url);
+    const text = tr.prereg.shareMessage.replace('{artist}', () => artistName).replace('{code}', code).replace('{url}', url);
     if (navigator.share) {
       navigator.share({ text, url }).catch(() => {});
     } else {
@@ -245,7 +245,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
   function shareX() {
     const code = result ? result.code : '';
     if (!code) return;
-    const text = tr.prereg.shareMessage.replace('{code}', code).replace('{url}', '').trim();
+    const text = tr.prereg.shareMessage.replace('{artist}', () => artistName).replace('{code}', code).replace('{url}', '').trim();
     const intentUrl = new URL('https://twitter.com/intent/tweet');
     intentUrl.searchParams.set('text', text);
     intentUrl.searchParams.set('url', buildShareUrl(code).toString());
@@ -501,7 +501,7 @@ export default function PreregFormContent({ headingId, onRequestClose }: { headi
                 opacity: isSubmitting ? 0.7 : 1,
               }}
             >
-              {isSubmitting ? tr.prereg.submitting : tr.prereg.submit}
+              {isSubmitting ? tr.prereg.submitting : tr.prereg.submit.replace('{artist}', () => artistName)}
             </button>
             <p style={{ fontSize: 11.5, lineHeight: 1.5, color: '#6B6478', textAlign: 'center', margin: 0 }}>{tr.prereg.trustNote}</p>
           </form>
