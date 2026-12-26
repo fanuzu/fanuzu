@@ -1355,6 +1355,36 @@ export default function AdminPage() {
           )}
         </div>
 
+        {/* At-a-glance totals, above every detail section — all five read
+            from state the page already loads (nothing new fetched), and
+            none of them are affected by the referral search filter below
+            (getReferralProgramSummary is always unfiltered; only the row
+            list it returns alongside is scoped to that search). */}
+        {authed && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))', gap: 12, marginBottom: 32 }}>
+            <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 12, padding: '16px 18px' }}>
+              <div style={{ fontSize: 11, color: '#6B6478', marginBottom: 4 }}>총 사전등록</div>
+              <div style={{ fontSize: 24, fontWeight: 700 }}>{total.toLocaleString()}</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 12, padding: '16px 18px' }}>
+              <div style={{ fontSize: 11, color: '#6B6478', marginBottom: 4 }}>추천을 통한 가입</div>
+              <div style={{ fontSize: 24, fontWeight: 700, color: '#FF7DDD' }}>{(referralSummary?.referred ?? 0).toLocaleString()}</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 12, padding: '16px 18px' }}>
+              <div style={{ fontSize: 11, color: '#6B6478', marginBottom: 4 }}>등록된 아티스트</div>
+              <div style={{ fontSize: 24, fontWeight: 700 }}>{(artists?.length ?? 0).toLocaleString()}</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 12, padding: '16px 18px' }}>
+              <div style={{ fontSize: 11, color: '#6B6478', marginBottom: 4 }}>진행중인 랭킹전</div>
+              <div style={{ fontSize: 24, fontWeight: 700 }}>{(rankingEvents?.filter((e) => e.status === 'active').length ?? 0).toLocaleString()}</div>
+            </div>
+            <div style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 12, padding: '16px 18px' }}>
+              <div style={{ fontSize: 11, color: '#6B6478', marginBottom: 4 }}>유입 국가 수</div>
+              <div style={{ fontSize: 24, fontWeight: 700 }}>{(countries?.length ?? 0).toLocaleString()}</div>
+            </div>
+          </div>
+        )}
+
         {!authed && (
           <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 10, maxWidth: 360 }}>
             <input
